@@ -89,6 +89,10 @@ h1{animation:rise .6s ease .1s both}
 .dist div{display:grid;grid-template-columns:2.5em 1fr 2em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
 .dist i{display:block;height:12px;border-radius:999px;background:var(--bg);overflow:hidden}
 .dist i b{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .8s ease}
+.whoT{margin:28px 0 8px;font-size:20px;font-weight:800}
+.who{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.who li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--bg)}
+.who li span:last-child{color:var(--gold);white-space:nowrap;letter-spacing:2px}
 [hidden]{display:none!important}
 .info{margin-top:24px;font-size:15px;color:var(--muted)}
 .info p+p,.info details{margin-top:12px}
@@ -132,6 +136,8 @@ h1{animation:rise .6s ease .1s both}
         <div class="stars ghost big" id="avgStars"></div>
         <p class="count" id="count"></p>
         <div class="dist" id="dist"></div>
+        <h3 class="whoT" data-t="who">Wer hat was gegeben</h3>
+        <ul class="who" id="who"></ul>
         <button class="btn" type="button" id="refresh" data-t="refresh">Aktualisieren</button>
         <button class="link" type="button" id="logout2" data-t="logout">Abmelden</button>
       </div>
@@ -187,7 +193,7 @@ const T = {
     privacyText:"Gespeichert werden nur dein Benutzername, deine Sterne und die Uhrzeit. Das Passwort liegt verschlüsselt bei Google Firebase, niemand kann es lesen. Die Seite läuft über GitHub Pages, die Daten liegen bei Google Firebase (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Konten und Bewertungen gelöscht. Nimm einen Spitznamen statt deines echten Namens.",
     eName:"Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -", ePass8:"Das Passwort braucht mindestens 8 Zeichen.", eMatch:"Die beiden Passwörter sind nicht gleich.", ePassEmpty:"Bitte gib dein Passwort ein.",
     eTaken:"Dieser Name ist schon vergeben.", eWrong:"Name oder Passwort stimmt nicht.", eMany:"Zu viele Versuche. Warte kurz.", eNet:"Keine Internetverbindung.", eOther:"Das hat nicht geklappt. Versuch es nochmal.",
-    light:"Hell", dark:"Dunkel", langBtn:"EN", adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren" },
+    light:"Hell", dark:"Dunkel", langBtn:"EN", adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren", who:"Wer hat was gegeben", whoNone:"Noch niemand." },
   en: { loading:"Loading …", h1Login:"Rate Herdgold", h1Rate:"How did you like the presentation?",
     newTitle:"Create account", loginTitle:"Log in", user:"Username", pass:"Password", pass2:"Repeat password",
     show:"Show", hide:"Hide", btnNew:"Create account", btnLogin:"Log in",
@@ -200,13 +206,13 @@ const T = {
     privacyText:"Only your username, your stars and the time are stored. Your password is stored encrypted by Google Firebase and nobody can read it. The site runs on GitHub Pages and the data is stored by Google Firebase (both USA; your IP address is processed for technical reasons). All accounts and ratings will be deleted after the presentation. Use a nickname, not your real name.",
     eName:"The name needs 3 to 20 characters: letters, numbers, _ or -", ePass8:"The password needs at least 8 characters.", eMatch:"The two passwords don't match.", ePassEmpty:"Please enter your password.",
     eTaken:"This name is already taken.", eWrong:"Wrong name or password.", eMany:"Too many attempts. Wait a moment.", eNet:"No internet connection.", eOther:"That didn't work. Please try again.",
-    light:"Light", dark:"Dark", langBtn:"DE", adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh" }
+    light:"Light", dark:"Dark", langBtn:"DE", adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh", who:"Who gave what", whoNone:"Nobody yet." }
 };
 let lang = (() => { try { return localStorage.getItem("hg_lang"); } catch (e) { return null; } })() || (navigator.language || "de").slice(0, 2);
 if (!T[lang]) lang = "en";
 const t = k => T[lang][k];
 const DOMAIN = "@herdgold.app";
-let isAdmin = false, lastVotes = [];
+let isAdmin = false, lastVotes = [], lastDocs = [];
 const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
 const themeLabel = () => { $("theme").textContent = isLight() ? t("dark") : t("light"); };
 $("theme").onclick = () => {
@@ -341,10 +347,20 @@ const renderAdmin = () => {
   $("count").textContent = n === 0 ? t("count0") : n === 1 ? t("count1") : t("count").replace("{c}", n);
   $("dist").innerHTML = [5, 4, 3, 2, 1].map(k => { const c = lastVotes.filter(v => v === k).length; return `<div><span>${k} ★</span><i><b style="width:${n ? c / n * 100 : 0}%"></b></i><span>${c}</span></div>`; }).join("");
   const u = auth.currentUser; if (u) $("adminHi").textContent = t("adminHi").replace("{n}", nameOf(u));
+  const ul = $("who"); ul.textContent = "";
+  if (!lastDocs.length) { const li = document.createElement("li"); li.textContent = t("whoNone"); ul.appendChild(li); }
+  lastDocs.forEach(d => {
+    const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+    a.textContent = String(d.name || "?"); b.textContent = "★".repeat(d.stars) + "☆".repeat(5 - d.stars);
+    b.setAttribute("aria-label", d.stars + "/5");
+    li.append(a, b); ul.appendChild(li);
+  });
 };
 const loadAdmin = async () => {
   const snap = await getDocs(collection(db, "votes"));
-  lastVotes = snap.docs.map(d => d.data().stars).filter(v => Number.isInteger(v) && v >= 1 && v <= 5);
+  lastDocs = snap.docs.map(d => d.data()).filter(d => Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5)
+    .sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
+  lastVotes = lastDocs.map(d => d.stars);
   renderAdmin();
 };
 $("refresh").onclick = async () => { $("refresh").disabled = true; try { await loadAdmin(); } catch (e) {} $("refresh").disabled = false; };
