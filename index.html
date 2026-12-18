@@ -24,6 +24,7 @@ section{padding:clamp(80px,12vw,180px) 0}
 .btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;font-size:18px;text-decoration:none;padding:16px 28px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;transition:transform .15s ease,background .15s ease}
 .btn:hover{background:var(--lemon);transform:translateY(-2px)}
 .btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;background:var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .js .rise{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .js .rise.in{opacity:1;transform:none}
@@ -45,7 +46,7 @@ nav .btn{padding:10px 18px;font-size:15px}
 <nav aria-label="Hauptmenü">
   <div class="wrap">
     <a class="mark" href="#top"><img src="img/logo.png" alt="">Herdgold</a>
-    <div class="links"><a href="#box">Die Box</a><a href="#rezept">Rezept</a><a href="#preis">Preis</a></div>
+    <div class="links"><a href="#box">Die Box</a><a href="#rezept">Rezept</a><a href="#preis">Preis</a><a href="#bewerten">Bewerten</a></div>
     <a class="btn" href="#bestellen">Bestellen</a>
   </div>
 </nav>
@@ -197,6 +198,52 @@ nav .btn{padding:10px 18px;font-size:15px}
 </section>
 
 <style>
+.rate{background:var(--navy2);color:var(--cream)}
+.rate .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.rate p.t{font-size:clamp(19px,1.8vw,22px);margin-top:24px;color:#e8e1cf;max-width:32ch}
+.panel{background:var(--navy);padding:clamp(24px,4vw,48px)}
+.panel label{display:block;font-weight:700;font-size:19px;margin-bottom:12px}
+.panel input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--navy2);background:var(--cream);color:var(--navy);border-radius:0}
+.panel .row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.hi{font-size:22px;font-weight:700}
+.stars{display:flex;gap:6px;margin:20px 0 24px}
+.stars button{width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;color:#4b6878;transition:transform .15s,color .15s}
+.stars button svg{width:100%;height:100%;fill:currentColor}
+.stars button.on{color:var(--gold)}
+.stars button:hover{transform:scale(1.12)}
+.stars button:disabled{cursor:default;transform:none}
+.note{margin-top:16px;color:var(--gold);font-size:18px;min-height:1.5em}
+.err{color:#ffb4a8;font-size:16px;margin-top:10px;min-height:1.4em}
+.link{background:none;border:0;color:#c9d3d9;text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:44px}
+[hidden]{display:none!important}
+@media(max-width:760px){.rate .wrap{grid-template-columns:1fr}.stars button{width:52px;height:52px}}
+</style>
+<section class="rate" id="bewerten">
+  <div class="wrap">
+    <div class="rise">
+      <h2>Wie fandest du die Präsentation?</h2>
+      <p class="t">Gib Herdgold bis zu fünf Sterne. Jedes Handy kann einmal bewerten.</p>
+    </div>
+    <div class="panel rise">
+      <form id="nameForm" novalidate>
+        <label for="nick">Dein Name (ein Spitzname reicht)</label>
+        <input id="nick" name="nick" autocomplete="nickname" maxlength="30" aria-describedby="nickErr">
+        <p class="err" id="nickErr" role="alert"></p>
+        <div class="row"><button class="btn" type="submit">Weiter</button></div>
+      </form>
+      <div id="ratePart" hidden>
+        <p class="hi" id="hi"></p>
+        <div class="stars" role="group" aria-label="Sterne wählen" id="stars"></div>
+        <button class="btn" type="button" id="send" disabled>Bewertung abschicken</button>
+        <p class="note" id="note" role="status"></p>
+        <button class="link" type="button" id="rename">Nicht du? Name ändern</button>
+      </div>
+      <noscript><p>Zum Bewerten bitte JavaScript einschalten.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<style>
 .order{background:var(--navy);color:var(--cream);text-align:left}
 .order .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
 .order p.t{font-size:clamp(19px,1.8vw,22px);margin:24px 0 36px;color:#e8e1cf;max-width:34ch}
@@ -261,6 +308,59 @@ footer p+p{margin-top:24px}footer p{font-size:15px;max-width:70ch}
       card.classList.remove('fade');
     }, 200);
   }));
+
+  // Rating: fill these in from the Google Form's pre-filled link
+  const FORM = { id: '', name: '', rating: '' };
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+  const starsEl = $('stars');
+  for (let n = 1; n <= 5; n++) starsEl.insertAdjacentHTML('beforeend', `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'Stern' : 'Sterne'}" aria-pressed="false">${star}</button>`);
+  const btns = [...starsEl.children];
+  let pick = 0;
+  const paint = n => btns.forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
+  const showRate = () => {
+    const name = store.get('hg_name'), voted = store.get('hg_vote');
+    $('nameForm').hidden = !!name; $('ratePart').hidden = !name;
+    if (!name) return;
+    $('hi').textContent = 'Hi ' + name + '!';
+    if (voted) {
+      paint(+voted); btns.forEach(b => b.disabled = true);
+      $('send').hidden = true; $('rename').hidden = true;
+      $('note').textContent = 'Du hast schon bewertet: ' + voted + ' von 5 Sternen. Danke!';
+    } else if (!FORM.id) {
+      $('send').disabled = true; $('note').textContent = 'Die Bewertung startet gleich nach der Präsentation.';
+    }
+  };
+  $('nameForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('nick').value.trim();
+    if (v.length < 2) { $('nickErr').textContent = 'Bitte gib mindestens 2 Zeichen ein.'; return; }
+    store.set('hg_name', v); showRate();
+  });
+  $('nick').addEventListener('input', () => $('nickErr').textContent = '');
+  btns.forEach(b => {
+    b.addEventListener('mouseenter', () => !b.disabled && paint(+b.dataset.n));
+    b.addEventListener('mouseleave', () => !b.disabled && paint(pick));
+    b.addEventListener('click', () => {
+      pick = +b.dataset.n; paint(pick);
+      btns.forEach(x => x.setAttribute('aria-pressed', x === b));
+      if (FORM.id) $('send').disabled = false;
+    });
+  });
+  $('send').addEventListener('click', async () => {
+    if (!pick || !FORM.id || store.get('hg_vote')) return;
+    $('send').disabled = true; $('note').textContent = 'Wird gesendet …';
+    const body = new URLSearchParams({ [FORM.name]: store.get('hg_name'), [FORM.rating]: pick });
+    try {
+      await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: 'POST', mode: 'no-cors', body });
+      store.set('hg_vote', pick); showRate();
+    } catch (e) {
+      $('send').disabled = false; $('note').textContent = 'Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal.';
+    }
+  });
+  $('rename').addEventListener('click', () => { try { localStorage.removeItem('hg_name'); } catch (e) {} $('nick').value = ''; showRate(); $('nick').focus(); });
+  showRate();
 
   $('order').addEventListener('click', () => {
     $('msg').textContent = 'Danke! Herdgold ist ein Schulprojekt, deshalb kann man noch nicht bestellen. Schön, dass du Lust hast.';
