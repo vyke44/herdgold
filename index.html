@@ -79,6 +79,16 @@ h1{animation:rise .6s ease .1s both}
 .btn:active{transform:scale(.96)}
 .burst{position:fixed;pointer-events:none;width:22px;height:22px;z-index:20;fill:var(--gold);animation:fly 1s cubic-bezier(.2,.7,.3,1) forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.burst{display:none}}
+.avg{font-size:clamp(72px,16vw,112px);font-weight:800;letter-spacing:-.05em;line-height:1;margin-top:16px}
+.avg small{font-size:.35em;color:var(--muted);letter-spacing:0;margin-left:6px}
+.stars.big{margin:12px 0}
+.stars.big svg{width:40px;height:40px}
+.stars.big .on{fill:var(--gold)}
+.count{color:var(--muted)}
+.dist{display:grid;gap:8px;margin-top:20px}
+.dist div{display:grid;grid-template-columns:2.5em 1fr 2em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.dist i{display:block;height:12px;border-radius:999px;background:var(--bg);overflow:hidden}
+.dist i b{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .8s ease}
 [hidden]{display:none!important}
 .info{margin-top:24px;font-size:15px;color:var(--muted)}
 .info p+p,.info details{margin-top:12px}
@@ -116,6 +126,16 @@ h1{animation:rise .6s ease .1s both}
         <p class="switch"><span id="switchText"></span> <button type="button" class="link inline" id="switchBtn"></button></p>
       </form>
 
+      <div id="adminPart" hidden>
+        <p class="hi" id="adminHi"></p>
+        <p class="avg"><span id="avg">–</span><small>/5</small></p>
+        <div class="stars ghost big" id="avgStars"></div>
+        <p class="count" id="count"></p>
+        <div class="dist" id="dist"></div>
+        <button class="btn" type="button" id="refresh" data-t="refresh">Aktualisieren</button>
+        <button class="link" type="button" id="logout2" data-t="logout">Abmelden</button>
+      </div>
+
       <div id="ratePart" hidden>
         <p class="hi" id="hi"></p>
         <div class="stars" role="group" id="stars"></div>
@@ -141,7 +161,7 @@ h1{animation:rise .6s ease .1s both}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBKDOqCPdWgkvQ3_cFUBQwbOS-cQsqLgdg",
@@ -167,7 +187,7 @@ const T = {
     privacyText:"Gespeichert werden nur dein Benutzername, deine Sterne und die Uhrzeit. Das Passwort liegt verschlüsselt bei Google Firebase, niemand kann es lesen. Die Seite läuft über GitHub Pages, die Daten liegen bei Google Firebase (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Konten und Bewertungen gelöscht. Nimm einen Spitznamen statt deines echten Namens.",
     eName:"Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -", ePass8:"Das Passwort braucht mindestens 8 Zeichen.", eMatch:"Die beiden Passwörter sind nicht gleich.", ePassEmpty:"Bitte gib dein Passwort ein.",
     eTaken:"Dieser Name ist schon vergeben.", eWrong:"Name oder Passwort stimmt nicht.", eMany:"Zu viele Versuche. Warte kurz.", eNet:"Keine Internetverbindung.", eOther:"Das hat nicht geklappt. Versuch es nochmal.",
-    light:"Hell", dark:"Dunkel", langBtn:"EN" },
+    light:"Hell", dark:"Dunkel", langBtn:"EN", adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren" },
   en: { loading:"Loading …", h1Login:"Rate Herdgold", h1Rate:"How did you like the presentation?",
     newTitle:"Create account", loginTitle:"Log in", user:"Username", pass:"Password", pass2:"Repeat password",
     show:"Show", hide:"Hide", btnNew:"Create account", btnLogin:"Log in",
@@ -180,12 +200,13 @@ const T = {
     privacyText:"Only your username, your stars and the time are stored. Your password is stored encrypted by Google Firebase and nobody can read it. The site runs on GitHub Pages and the data is stored by Google Firebase (both USA; your IP address is processed for technical reasons). All accounts and ratings will be deleted after the presentation. Use a nickname, not your real name.",
     eName:"The name needs 3 to 20 characters: letters, numbers, _ or -", ePass8:"The password needs at least 8 characters.", eMatch:"The two passwords don't match.", ePassEmpty:"Please enter your password.",
     eTaken:"This name is already taken.", eWrong:"Wrong name or password.", eMany:"Too many attempts. Wait a moment.", eNet:"No internet connection.", eOther:"That didn't work. Please try again.",
-    light:"Light", dark:"Dark", langBtn:"DE" }
+    light:"Light", dark:"Dark", langBtn:"DE", adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh" }
 };
 let lang = (() => { try { return localStorage.getItem("hg_lang"); } catch (e) { return null; } })() || (navigator.language || "de").slice(0, 2);
 if (!T[lang]) lang = "en";
 const t = k => T[lang][k];
 const DOMAIN = "@herdgold.app";
+let isAdmin = false, lastVotes = [];
 const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
 const themeLabel = () => { $("theme").textContent = isLight() ? t("dark") : t("light"); };
 $("theme").onclick = () => {
@@ -304,6 +325,7 @@ const applyLang = () => {
   $("eye").textContent = t($("pass").type === "password" ? "show" : "hide");
   setMode(mode); themeLabel();
   const u = auth.currentUser; if (u) $("hi").textContent = t("hi").replace("{n}", nameOf(u));
+  if (isAdmin) { renderAdmin(); $("h1").textContent = lang === "de" ? "Ergebnis" : "Result"; }
   if (voted) $("note").textContent = voted === 1 ? t("voted1") : t("voted").replace("{s}", voted);
 };
 $("lang").onclick = () => { lang = lang === "de" ? "en" : "de"; try { localStorage.setItem("hg_lang", lang); } catch (e) {} applyLang(); };
@@ -311,12 +333,35 @@ applyLang();
 
 $("logout").addEventListener("click", () => signOut(auth));
 
+const renderAdmin = () => {
+  const n = lastVotes.length, sum = lastVotes.reduce((a, v) => a + v, 0);
+  const avg = n ? sum / n : 0;
+  $("avg").textContent = n ? avg.toLocaleString(lang === "de" ? "de-DE" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–";
+  $("avgStars").innerHTML = [1, 2, 3, 4, 5].map(i => star.replace("<svg", `<svg class="${i <= Math.round(avg) ? "on" : ""}"`)).join("");
+  $("count").textContent = n === 0 ? t("count0") : n === 1 ? t("count1") : t("count").replace("{c}", n);
+  $("dist").innerHTML = [5, 4, 3, 2, 1].map(k => { const c = lastVotes.filter(v => v === k).length; return `<div><span>${k} ★</span><i><b style="width:${n ? c / n * 100 : 0}%"></b></i><span>${c}</span></div>`; }).join("");
+  const u = auth.currentUser; if (u) $("adminHi").textContent = t("adminHi").replace("{n}", nameOf(u));
+};
+const loadAdmin = async () => {
+  const snap = await getDocs(collection(db, "votes"));
+  lastVotes = snap.docs.map(d => d.data().stars).filter(v => Number.isInteger(v) && v >= 1 && v <= 5);
+  renderAdmin();
+};
+$("refresh").onclick = async () => { $("refresh").disabled = true; try { await loadAdmin(); } catch (e) {} $("refresh").disabled = false; };
+$("logout2").addEventListener("click", () => signOut(auth));
+
 onAuthStateChanged(auth, async user => {
   $("loading").hidden = true;
   $("authForm").hidden = !!user; $("ratePart").hidden = !user;
   replay(user ? $("ratePart") : $("authForm"), "swap"); $("stars").classList.remove("done");
   $("h1").dataset.t = user ? "h1Rate" : "h1Login"; $("h1").textContent = t($("h1").dataset.t);
+  isAdmin = false; $("adminPart").hidden = true;
   if (!user) { setMode(mode); return; }
+  try { await loadAdmin(); isAdmin = true; } catch (e) { isAdmin = false; }
+  if (isAdmin) {
+    $("ratePart").hidden = true; $("adminPart").hidden = false; replay($("adminPart"), "swap");
+    $("h1").textContent = lang === "de" ? "Ergebnis" : "Result"; return;
+  }
   $("hi").textContent = t("hi").replace("{n}", nameOf(user));
   pick = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
   $("send").hidden = false; $("send").disabled = true; $("note").textContent = ""; voted = 0;
