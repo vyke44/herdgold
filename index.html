@@ -292,7 +292,7 @@ $("send").addEventListener("click", async () => {
   }
   console.warn("vote failed", lastErr);
   $("send").disabled = false;
-  $("note").textContent = t("sendErr") + (lastErr?.code ? " (" + lastErr.code + ")" : "");
+  $("note").textContent = t("sendErr");
 });
 
 // admin view

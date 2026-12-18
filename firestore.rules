@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'chef-ftoep4vw@herdgold.app';
+        && request.auth.token.get('email', '') == 'chef-ftoep4vw@herdgold.app';
     }
     match /votes/{uid} {
       allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
