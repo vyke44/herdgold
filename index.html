@@ -16,15 +16,16 @@
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f6efdf;--ink:#0f2b3a;--lead:#2c4452;--muted:#5b6b75;--panel:#ffffff;--field:#fbf8f1;--fieldInk:#0f2b3a;--fieldLine:#d9ceb4;--off:#d9ceb4;--accent:#8a6a1c;--err:#b3261e;color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;transition:background .25s,color .25s}
-h1{margin:0;font-size:clamp(40px,6vw,76px);line-height:1.02;letter-spacing:-.03em;font-weight:800}
+h1{margin:0 0 24px;font-size:clamp(34px,6vw,48px);line-height:1.02;letter-spacing:-.03em;font-weight:800}
 p{margin:0}
 main{min-height:100svh;display:flex;align-items:center;padding:72px 0 48px}
-.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
-.brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:24px;margin-bottom:40px}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:24px;margin-bottom:24px}
 .brand img{width:64px;height:64px}
 .lead{font-size:clamp(19px,1.8vw,22px);margin-top:24px;color:var(--lead);max-width:32ch}
 .small{margin-top:32px;font-size:15px;color:var(--muted);max-width:42ch}
-.theme{position:fixed;top:16px;right:16px;z-index:5;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;background:var(--panel);color:var(--ink)}
+.top{position:fixed;top:16px;right:16px;z-index:5;display:flex;gap:8px}
+.theme{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;background:var(--panel);color:var(--ink)}
 .panel{background:var(--panel);padding:clamp(24px,4vw,48px);border-radius:24px;transition:background .25s}
 .panel h2{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
 .sub{margin-top:8px;color:var(--lead)}
@@ -58,62 +59,61 @@ input:focus{border-color:var(--gold);outline:none}
 details summary{cursor:pointer;text-decoration:underline;min-height:44px;display:flex;align-items:center}
 details p{margin-top:8px}
 [hidden]{display:none!important}
-@media(max-width:760px){.wrap{grid-template-columns:1fr}.stars button{width:52px;height:52px}}
+.info{margin-top:24px;font-size:15px;color:var(--muted)}
+.info p+p,.info details{margin-top:12px}
+.foot{margin-top:16px;font-size:14px;color:var(--muted)}
+@media(max-width:400px){.stars button{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{const t=localStorage.getItem("hg_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<button class="theme" type="button" id="theme" aria-label="Hell oder dunkel umschalten">Hell</button>
+<div class="top">
+  <button class="theme" type="button" id="lang" aria-label="Sprache / Language">EN</button>
+  <button class="theme" type="button" id="theme" aria-label="Hell oder dunkel">Hell</button>
+</div>
 <main id="bewerten">
   <div class="wrap">
-    <div>
-      <p class="brand"><img src="img/logo.png" alt="">Herdgold</p>
-      <h1>Wie fandest du die Präsentation?</h1>
-      <p class="lead">Erstell ein Konto mit Benutzername und Passwort, dann gib Herdgold bis zu fünf Sterne. Jedes Konto kann einmal bewerten.</p>
-      <p class="small">Herdgold ist eine ausgedachte Firma aus dem Schulprojekt „Frisch und fertig“. Hier wird nichts verkauft. Nimm einen Spitznamen statt deines echten Namens und ein Passwort, das du sonst nirgends benutzt.</p>
-      <details class="small">
-        <summary>Datenschutz</summary>
-        <p>Gespeichert werden nur dein Benutzername, deine Sterne und die Uhrzeit. Das Passwort wird verschlüsselt bei Google Firebase gespeichert, niemand kann es lesen. Die Daten liegen bei Google Firebase und die Seite bei GitHub Pages (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Konten und Bewertungen gelöscht.</p>
-      </details>
-    </div>
+    <p class="brand"><img src="img/logo.png" alt="">Herdgold</p>
+    <h1 id="h1" data-t="h1Login">Herdgold bewerten</h1>
 
     <div class="panel" aria-live="polite">
-      <p id="loading">Lädt …</p>
+      <p id="loading" data-t="loading">Lädt …</p>
 
       <form id="authForm" novalidate hidden>
-        <h2 id="formTitle">Erstell dein Konto</h2>
-        <p class="sub" id="formSub">Erst ein Konto, dann die Sterne. So kann jeder nur einmal bewerten.</p>
-        <label for="user">Benutzername</label>
-        <input id="user" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" aria-describedby="userHint">
-        <p class="hint" id="userHint">3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -. Nimm einen Spitznamen.</p>
-        <label for="pass">Passwort</label>
-        <div class="pw"><input id="pass" type="password" autocomplete="new-password" aria-describedby="passHint"><button type="button" class="eye" id="eye" aria-label="Passwort anzeigen" aria-pressed="false">Zeigen</button></div>
-        <p class="hint" id="passHint">Mindestens 8 Zeichen. Es kann nicht zurückgesetzt werden, also merk es dir.</p>
+        <h2 id="formTitle"></h2>
+        <label for="user" data-t="user">Benutzername</label>
+        <input id="user" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false">
+        <label for="pass" data-t="pass">Passwort</label>
+        <div class="pw"><input id="pass" type="password" autocomplete="new-password"><button type="button" class="eye" id="eye" aria-pressed="false"></button></div>
         <div id="pass2Wrap">
-          <label for="pass2">Passwort wiederholen</label>
+          <label for="pass2" data-t="pass2">Passwort wiederholen</label>
           <input id="pass2" type="password" autocomplete="new-password">
         </div>
-        <button class="btn" type="submit" id="authBtn">Konto erstellen</button>
+        <button class="btn" type="submit" id="authBtn"></button>
         <p class="err" id="authErr" role="alert"></p>
-        <p class="switch"><span id="switchText">Schon ein Konto?</span> <button type="button" class="link inline" id="switchBtn">Anmelden</button></p>
+        <p class="switch"><span id="switchText"></span> <button type="button" class="link inline" id="switchBtn"></button></p>
       </form>
-
-      <div class="preview" id="preview" aria-hidden="true">
-        <div class="stars ghost"></div>
-        <p>Nach dem Anmelden kannst du hier bewerten.</p>
-      </div>
 
       <div id="ratePart" hidden>
         <p class="hi" id="hi"></p>
-        <div class="stars" role="group" aria-label="Sterne wählen" id="stars"></div>
-        <button class="btn" type="button" id="send" disabled>Bewertung abschicken</button>
+        <div class="stars" role="group" id="stars"></div>
+        <button class="btn" type="button" id="send" disabled data-t="send">Bewertung abschicken</button>
         <p class="note" id="note" role="status"></p>
-        <button class="link" type="button" id="logout">Abmelden</button>
+        <div class="info">
+          <p data-t="info1"></p>
+          <p data-t="info2"></p>
+        </div>
+        <button class="link" type="button" id="logout" data-t="logout">Abmelden</button>
       </div>
 
-      <noscript><p>Zum Bewerten bitte JavaScript einschalten.</p></noscript>
+      <noscript><p>Bitte JavaScript einschalten. / Please enable JavaScript.</p></noscript>
     </div>
+
+    <details class="foot">
+      <summary data-t="privacy">Datenschutz</summary>
+      <p data-t="privacyText"></p>
+    </details>
   </div>
 </main>
 
@@ -132,9 +132,41 @@ const app = initializeApp({
 });
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
+
+const T = {
+  de: { loading:"Lädt …", h1Login:"Herdgold bewerten", h1Rate:"Wie fandest du die Präsentation?",
+    newTitle:"Konto erstellen", loginTitle:"Anmelden", user:"Benutzername", pass:"Passwort", pass2:"Passwort wiederholen",
+    show:"Zeigen", hide:"Verbergen", btnNew:"Konto erstellen", btnLogin:"Anmelden",
+    haveAcc:"Schon ein Konto?", noAcc:"Noch kein Konto?", send:"Bewertung abschicken", logout:"Abmelden",
+    hi:"Hi {n}!", sending:"Wird gesendet …", voted:"Danke! Du hast {s} von 5 Sternen gegeben.", voted1:"Danke! Du hast 1 von 5 Sternen gegeben.",
+    sendErr:"Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal.", star:"Stern", stars:"Sterne", starsGroup:"Sterne wählen",
+    info1:"Herdgold ist eine ausgedachte Firma aus dem Schulprojekt „Frisch und fertig“. Hier wird nichts verkauft.",
+    info2:"Jedes Konto kann einmal bewerten. Dein Passwort kann nicht zurückgesetzt werden, also merk es dir.",
+    privacy:"Datenschutz",
+    privacyText:"Gespeichert werden nur dein Benutzername, deine Sterne und die Uhrzeit. Das Passwort liegt verschlüsselt bei Google Firebase, niemand kann es lesen. Die Seite läuft über GitHub Pages, die Daten liegen bei Google Firebase (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Konten und Bewertungen gelöscht. Nimm einen Spitznamen statt deines echten Namens.",
+    eName:"Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -", ePass8:"Das Passwort braucht mindestens 8 Zeichen.", eMatch:"Die beiden Passwörter sind nicht gleich.", ePassEmpty:"Bitte gib dein Passwort ein.",
+    eTaken:"Dieser Name ist schon vergeben.", eWrong:"Name oder Passwort stimmt nicht.", eMany:"Zu viele Versuche. Warte kurz.", eNet:"Keine Internetverbindung.", eOther:"Das hat nicht geklappt. Versuch es nochmal.",
+    light:"Hell", dark:"Dunkel", langBtn:"EN" },
+  en: { loading:"Loading …", h1Login:"Rate Herdgold", h1Rate:"How did you like the presentation?",
+    newTitle:"Create account", loginTitle:"Log in", user:"Username", pass:"Password", pass2:"Repeat password",
+    show:"Show", hide:"Hide", btnNew:"Create account", btnLogin:"Log in",
+    haveAcc:"Already have an account?", noAcc:"No account yet?", send:"Send rating", logout:"Log out",
+    hi:"Hi {n}!", sending:"Sending …", voted:"Thanks! You gave {s} out of 5 stars.", voted1:"Thanks! You gave 1 out of 5 stars.",
+    sendErr:"That didn't work. Check your internet and try again.", star:"star", stars:"stars", starsGroup:"Choose stars",
+    info1:"Herdgold is a made-up company from the school project “Frisch und fertig”. Nothing is sold here.",
+    info2:"Each account can rate once. Your password can't be reset, so remember it.",
+    privacy:"Privacy",
+    privacyText:"Only your username, your stars and the time are stored. Your password is stored encrypted by Google Firebase and nobody can read it. The site runs on GitHub Pages and the data is stored by Google Firebase (both USA; your IP address is processed for technical reasons). All accounts and ratings will be deleted after the presentation. Use a nickname, not your real name.",
+    eName:"The name needs 3 to 20 characters: letters, numbers, _ or -", ePass8:"The password needs at least 8 characters.", eMatch:"The two passwords don't match.", ePassEmpty:"Please enter your password.",
+    eTaken:"This name is already taken.", eWrong:"Wrong name or password.", eMany:"Too many attempts. Wait a moment.", eNet:"No internet connection.", eOther:"That didn't work. Please try again.",
+    light:"Light", dark:"Dark", langBtn:"DE" }
+};
+let lang = (() => { try { return localStorage.getItem("hg_lang"); } catch (e) { return null; } })() || (navigator.language || "de").slice(0, 2);
+if (!T[lang]) lang = "en";
+const t = k => T[lang][k];
 const DOMAIN = "@herdgold.app";
 const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
-const themeLabel = () => { $("theme").textContent = isLight() ? "Dunkel" : "Hell"; };
+const themeLabel = () => { $("theme").textContent = isLight() ? t("dark") : t("light"); };
 $("theme").onclick = () => {
   const next = isLight() ? "dark" : "light";
   document.documentElement.dataset.theme = next;
@@ -150,56 +182,47 @@ let mode = "new";
 const setMode = m => {
   mode = m;
   const neu = m === "new";
-  $("formTitle").textContent = neu ? "Erstell dein Konto" : "Willkommen zurück";
-  $("formSub").textContent = neu ? "Erst ein Konto, dann die Sterne. So kann jeder nur einmal bewerten." : "Melde dich mit deinem Benutzernamen und Passwort an.";
-  $("authBtn").textContent = neu ? "Konto erstellen" : "Anmelden";
+  $("formTitle").textContent = t(neu ? "newTitle" : "loginTitle");
+  $("authBtn").textContent = t(neu ? "btnNew" : "btnLogin");
   $("pass").autocomplete = neu ? "new-password" : "current-password";
-  $("passHint").hidden = !neu; $("userHint").hidden = !neu; $("pass2Wrap").hidden = !neu;
-  $("switchText").textContent = neu ? "Schon ein Konto?" : "Noch kein Konto?";
-  $("switchBtn").textContent = neu ? "Anmelden" : "Konto erstellen";
+  $("pass2Wrap").hidden = !neu;
+  $("switchText").textContent = t(neu ? "haveAcc" : "noAcc");
+  $("switchBtn").textContent = t(neu ? "btnLogin" : "btnNew");
   $("authErr").textContent = "";
 };
 $("switchBtn").onclick = () => { setMode(mode === "new" ? "login" : "new"); $("user").focus(); };
 $("eye").onclick = () => {
   const show = $("pass").type === "password";
   $("pass").type = show ? "text" : "password"; $("pass2").type = $("pass").type;
-  $("eye").textContent = show ? "Verbergen" : "Zeigen";
-  $("eye").setAttribute("aria-pressed", show); $("eye").setAttribute("aria-label", show ? "Passwort verbergen" : "Passwort anzeigen");
+  $("eye").textContent = t(show ? "hide" : "show");
+  $("eye").setAttribute("aria-pressed", show);
 };
 ["user", "pass", "pass2"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
 
-const MSG = {
-  "auth/email-already-in-use": "Dieser Name ist schon vergeben. Nimm einen anderen.",
-  "auth/weak-password": "Das Passwort braucht mindestens 8 Zeichen.",
-  "auth/invalid-credential": "Name oder Passwort stimmt nicht.",
-  "auth/wrong-password": "Name oder Passwort stimmt nicht.",
-  "auth/user-not-found": "Name oder Passwort stimmt nicht.",
-  "auth/too-many-requests": "Zu viele Versuche. Warte kurz und probier es nochmal.",
-  "auth/network-request-failed": "Keine Internetverbindung."
-};
+const MSG = { "auth/email-already-in-use":"eTaken", "auth/weak-password":"ePass8", "auth/invalid-credential":"eWrong", "auth/wrong-password":"eWrong", "auth/user-not-found":"eWrong", "auth/too-many-requests":"eMany", "auth/network-request-failed":"eNet" };
 
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("user").value.trim().toLowerCase(), pw = $("pass").value;
-  if (!/^[a-z0-9_-]{3,20}$/.test(name)) { $("authErr").textContent = "Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -"; $("user").focus(); return; }
-  if (mode === "new" && pw.length < 8) { $("authErr").textContent = "Das Passwort braucht mindestens 8 Zeichen."; $("pass").focus(); return; }
-  if (mode === "new" && pw !== $("pass2").value) { $("authErr").textContent = "Die beiden Passwörter sind nicht gleich."; $("pass2").focus(); return; }
-  if (!pw) { $("authErr").textContent = "Bitte gib dein Passwort ein."; $("pass").focus(); return; }
+  if (!/^[a-z0-9_-]{3,20}$/.test(name)) { $("authErr").textContent = t("eName"); $("user").focus(); return; }
+  if (mode === "new" && pw.length < 8) { $("authErr").textContent = t("ePass8"); $("pass").focus(); return; }
+  if (mode === "new" && pw !== $("pass2").value) { $("authErr").textContent = t("eMatch"); $("pass2").focus(); return; }
+  if (!pw) { $("authErr").textContent = t("ePassEmpty"); $("pass").focus(); return; }
   $("authBtn").disabled = true;
   try {
     if (mode === "new") await createUserWithEmailAndPassword(auth, name + DOMAIN, pw);
     else await signInWithEmailAndPassword(auth, name + DOMAIN, pw);
     $("pass").value = ""; $("pass2").value = "";
   } catch (err) {
-    $("authErr").textContent = MSG[err.code] || "Das hat nicht geklappt. Versuch es nochmal.";
+    $("authErr").textContent = t(MSG[err.code] || "eOther");
   }
   $("authBtn").disabled = false;
 });
 
 const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
-for (let n = 1; n <= 5; n++) $("stars").insertAdjacentHTML("beforeend", `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? "Stern" : "Sterne"}" aria-pressed="false">${star}</button>`);
+for (let n = 1; n <= 5; n++) $("stars").insertAdjacentHTML("beforeend", `<button type="button" data-n="${n}" data-l="${n}" aria-pressed="false">${star}</button>`);
 const btns = [...$("stars").children];
-document.querySelector(".stars.ghost").innerHTML = star.repeat(5);
+
 let pick = 0;
 const paint = n => btns.forEach(b => b.classList.toggle("on", +b.dataset.n <= n));
 btns.forEach(b => {
@@ -212,35 +235,51 @@ btns.forEach(b => {
   });
 });
 
+let voted = 0;
 const showVoted = s => {
   paint(s); btns.forEach(b => b.disabled = true);
   $("send").hidden = true;
-  $("note").textContent = `Danke! Du hast ${s} von 5 ${s === 1 ? "Stern" : "Sternen"} gegeben.`;
+  voted = s; $("note").textContent = s === 1 ? t("voted1") : t("voted").replace("{s}", s);
 };
 
 $("send").addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user || !pick) return;
-  $("send").disabled = true; $("note").textContent = "Wird gesendet …";
+  $("send").disabled = true; $("note").textContent = t("sending");
   try {
     await setDoc(doc(db, "votes", user.uid), { name: nameOf(user), stars: pick, at: serverTimestamp() });
     showVoted(pick);
   } catch (err) {
     const snap = await getDoc(doc(db, "votes", user.uid)).catch(() => null);
     if (snap && snap.exists()) showVoted(snap.data().stars);
-    else { $("send").disabled = false; $("note").textContent = "Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal."; }
+    else { $("send").disabled = false; $("note").textContent = t("sendErr"); }
   }
 });
+
+const applyLang = () => {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $("lang").textContent = t("langBtn");
+  $("stars").setAttribute("aria-label", t("starsGroup"));
+  btns.forEach(b => b.setAttribute("aria-label", b.dataset.l + " " + (b.dataset.l === "1" ? t("star") : t("stars"))));
+  $("eye").textContent = t($("pass").type === "password" ? "show" : "hide");
+  setMode(mode); themeLabel();
+  const u = auth.currentUser; if (u) $("hi").textContent = t("hi").replace("{n}", nameOf(u));
+  if (voted) $("note").textContent = voted === 1 ? t("voted1") : t("voted").replace("{s}", voted);
+};
+$("lang").onclick = () => { lang = lang === "de" ? "en" : "de"; try { localStorage.setItem("hg_lang", lang); } catch (e) {} applyLang(); };
+applyLang();
 
 $("logout").addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, async user => {
   $("loading").hidden = true;
-  $("authForm").hidden = !!user; $("ratePart").hidden = !user; $("preview").hidden = !!user;
+  $("authForm").hidden = !!user; $("ratePart").hidden = !user;
+  $("h1").dataset.t = user ? "h1Rate" : "h1Login"; $("h1").textContent = t($("h1").dataset.t);
   if (!user) { setMode(mode); return; }
-  $("hi").textContent = "Hi " + nameOf(user) + "!";
+  $("hi").textContent = t("hi").replace("{n}", nameOf(user));
   pick = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
-  $("send").hidden = false; $("send").disabled = true; $("note").textContent = "";
+  $("send").hidden = false; $("send").disabled = true; $("note").textContent = ""; voted = 0;
   try {
     const snap = await getDoc(doc(db, "votes", user.uid));
     if (snap.exists()) showVoted(snap.data().stars);
