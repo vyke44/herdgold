@@ -93,6 +93,11 @@ h1{animation:rise .6s ease .1s both}
 .who{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
 .who li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--bg)}
 .who li span:last-child{color:var(--gold);white-space:nowrap;letter-spacing:2px}
+.who li{align-items:center}
+.who li.gone span{text-decoration:line-through;opacity:.5}
+.who .right{display:flex;align-items:center;gap:10px}
+.rm{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--err);background:transparent;color:var(--err);cursor:pointer}
+.rm.sure{background:var(--err);color:var(--bg)}
 [hidden]{display:none!important}
 .info{margin-top:24px;font-size:15px;color:var(--muted)}
 .info p+p,.info details{margin-top:12px}
@@ -167,7 +172,7 @@ h1{animation:rise .6s ease .1s both}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBKDOqCPdWgkvQ3_cFUBQwbOS-cQsqLgdg",
@@ -193,7 +198,7 @@ const T = {
     privacyText:"Gespeichert werden nur dein Benutzername, deine Sterne und die Uhrzeit. Das Passwort liegt verschlüsselt bei Google Firebase, niemand kann es lesen. Die Seite läuft über GitHub Pages, die Daten liegen bei Google Firebase (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Konten und Bewertungen gelöscht. Nimm einen Spitznamen statt deines echten Namens.",
     eName:"Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -", ePass8:"Das Passwort braucht mindestens 8 Zeichen.", eMatch:"Die beiden Passwörter sind nicht gleich.", ePassEmpty:"Bitte gib dein Passwort ein.",
     eTaken:"Dieser Name ist schon vergeben.", eWrong:"Name oder Passwort stimmt nicht.", eMany:"Zu viele Versuche. Warte kurz.", eNet:"Keine Internetverbindung.", eOther:"Das hat nicht geklappt. Versuch es nochmal.",
-    light:"Hell", dark:"Dunkel", langBtn:"EN", adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren", who:"Wer hat was gegeben", whoNone:"Noch niemand." },
+    light:"Hell", dark:"Dunkel", langBtn:"EN", adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren", who:"Wer hat was gegeben", whoNone:"Noch niemand.", rm:"Entfernen", rmSure:"Sicher?", removed:"entfernt" },
   en: { loading:"Loading …", h1Login:"Rate Herdgold", h1Rate:"How did you like the presentation?",
     newTitle:"Create account", loginTitle:"Log in", user:"Username", pass:"Password", pass2:"Repeat password",
     show:"Show", hide:"Hide", btnNew:"Create account", btnLogin:"Log in",
@@ -206,7 +211,7 @@ const T = {
     privacyText:"Only your username, your stars and the time are stored. Your password is stored encrypted by Google Firebase and nobody can read it. The site runs on GitHub Pages and the data is stored by Google Firebase (both USA; your IP address is processed for technical reasons). All accounts and ratings will be deleted after the presentation. Use a nickname, not your real name.",
     eName:"The name needs 3 to 20 characters: letters, numbers, _ or -", ePass8:"The password needs at least 8 characters.", eMatch:"The two passwords don't match.", ePassEmpty:"Please enter your password.",
     eTaken:"This name is already taken.", eWrong:"Wrong name or password.", eMany:"Too many attempts. Wait a moment.", eNet:"No internet connection.", eOther:"That didn't work. Please try again.",
-    light:"Light", dark:"Dark", langBtn:"DE", adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh", who:"Who gave what", whoNone:"Nobody yet." }
+    light:"Light", dark:"Dark", langBtn:"DE", adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh", who:"Who gave what", whoNone:"Nobody yet.", rm:"Remove", rmSure:"Sure?", removed:"removed" }
 };
 let lang = (() => { try { return localStorage.getItem("hg_lang"); } catch (e) { return null; } })() || (navigator.language || "de").slice(0, 2);
 if (!T[lang]) lang = "en";
@@ -353,14 +358,25 @@ const renderAdmin = () => {
     const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
     a.textContent = String(d.name || "?"); b.textContent = "★".repeat(d.stars) + "☆".repeat(5 - d.stars);
     b.setAttribute("aria-label", d.stars + "/5");
-    li.append(a, b); ul.appendChild(li);
+    const right = document.createElement("div"); right.className = "right"; right.append(b);
+    if (d.removed) { li.className = "gone"; const g = document.createElement("small"); g.textContent = t("removed"); right.append(g); }
+    else {
+      const x = document.createElement("button"); x.type = "button"; x.className = "rm"; x.textContent = t("rm");
+      x.onclick = async () => {
+        if (!x.classList.contains("sure")) { x.classList.add("sure"); x.textContent = t("rmSure"); setTimeout(() => { x.classList.remove("sure"); x.textContent = t("rm"); }, 3000); return; }
+        x.disabled = true;
+        try { await updateDoc(doc(db, "votes", d.id), { removed: true }); await loadAdmin(); } catch (e) { x.disabled = false; }
+      };
+      right.append(x);
+    }
+    li.append(a, right); ul.appendChild(li);
   });
 };
 const loadAdmin = async () => {
   const snap = await getDocs(collection(db, "votes"));
-  lastDocs = snap.docs.map(d => d.data()).filter(d => Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5)
+  lastDocs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5)
     .sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
-  lastVotes = lastDocs.map(d => d.stars);
+  lastVotes = lastDocs.filter(d => !d.removed).map(d => d.stars);
   renderAdmin();
 };
 $("refresh").onclick = async () => { $("refresh").disabled = true; try { await loadAdmin(); } catch (e) {} $("refresh").disabled = false; };
