@@ -275,14 +275,24 @@ $("send").addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user || !pick) return;
   $("send").disabled = true; $("note").textContent = t("sending");
-  try {
-    await setDoc(doc(db, "votes", user.uid), { stars: pick, at: serverTimestamp() });
-    showVoted(pick); celebrate();
-  } catch (err) {
-    const snap = await getDoc(doc(db, "votes", user.uid)).catch(() => null);
-    if (snap && snap.exists()) showVoted(snap.data().stars);
-    else { $("send").disabled = false; $("note").textContent = t("sendErr"); }
+  const ref = doc(db, "votes", user.uid);
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      await setDoc(ref, { stars: pick, at: serverTimestamp() });
+      showVoted(pick); celebrate(); return;
+    } catch (err) {
+      lastErr = err;
+      const snap = await getDoc(ref).catch(() => null);
+      if (snap && snap.exists()) { showVoted(snap.data().stars); return; }
+      if (err.code === "permission-denied" && attempt > 0) break;
+      await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+      if (auth.currentUser) await auth.currentUser.getIdToken(true).catch(() => {});
+    }
   }
+  console.warn("vote failed", lastErr);
+  $("send").disabled = false;
+  $("note").textContent = t("sendErr") + (lastErr?.code ? " (" + lastErr.code + ")" : "");
 });
 
 // admin view
