@@ -22,9 +22,18 @@ main{min-height:100svh;display:flex;align-items:center;padding:48px 0}
 .lead{font-size:clamp(19px,1.8vw,22px);margin-top:24px;color:#e8e1cf;max-width:32ch}
 .small{margin-top:32px;font-size:15px;color:var(--muted);max-width:42ch}
 .panel{background:var(--navy2);padding:clamp(24px,4vw,48px)}
-.tabs{display:flex;gap:8px;margin-bottom:24px}
-.tabs button{flex:1;font:inherit;font-weight:700;font-size:16px;min-height:48px;border:0;border-radius:999px;cursor:pointer;background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px #2e5a71}
-.tabs button[aria-selected=true]{background:var(--cream);color:var(--navy);box-shadow:none}
+.panel h2{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.sub{margin-top:8px;color:#d6dde1}
+.pw{display:flex}
+.pw input{flex:1}
+.eye{font:inherit;font-weight:700;font-size:15px;min-width:84px;border:0;background:var(--cream);color:var(--navy);border-left:2px solid var(--navy2);cursor:pointer}
+.switch{margin-top:20px;color:var(--muted);font-size:16px}
+.link.inline{display:inline;margin:0;padding:0 2px;min-height:auto;color:var(--gold);font-weight:700;font-size:16px}
+.preview{margin-top:28px;padding-top:24px;opacity:.55}
+.preview p{font-size:15px;color:var(--muted)}
+.stars.ghost{margin:0 0 8px;pointer-events:none}
+.stars.ghost svg{width:40px;height:40px;fill:#4b6878}
+
 label{display:block;font-weight:700;font-size:17px;margin:16px 0 8px}
 input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--navy);background:var(--cream);color:var(--navy);border-radius:0}
 .hint{font-size:14px;color:var(--muted);margin-top:6px}
@@ -55,7 +64,7 @@ details p{margin-top:8px}
     <div>
       <p class="brand"><img src="img/logo.png" alt="">Herdgold</p>
       <h1>Wie fandest du die Präsentation?</h1>
-      <p class="lead">Melde dich mit einem Benutzernamen an und gib Herdgold bis zu fünf Sterne. Jeder Name kann einmal bewerten.</p>
+      <p class="lead">Erstell ein Konto mit Benutzername und Passwort, dann gib Herdgold bis zu fünf Sterne. Jedes Konto kann einmal bewerten.</p>
       <p class="small">Herdgold ist eine ausgedachte Firma aus dem Schulprojekt „Frisch und fertig“. Hier wird nichts verkauft. Nimm einen Spitznamen statt deines echten Namens und ein Passwort, das du sonst nirgends benutzt.</p>
       <details class="small">
         <summary>Datenschutz</summary>
@@ -67,19 +76,27 @@ details p{margin-top:8px}
       <p id="loading">Lädt …</p>
 
       <form id="authForm" novalidate hidden>
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" id="tabNew" aria-selected="true">Neu hier</button>
-          <button type="button" role="tab" id="tabLogin" aria-selected="false">Anmelden</button>
-        </div>
+        <h2 id="formTitle">Erstell dein Konto</h2>
+        <p class="sub" id="formSub">Erst ein Konto, dann die Sterne. So kann jeder nur einmal bewerten.</p>
         <label for="user">Benutzername</label>
-        <input id="user" autocomplete="username" maxlength="20" aria-describedby="userHint">
-        <p class="hint" id="userHint">3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -</p>
+        <input id="user" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" aria-describedby="userHint">
+        <p class="hint" id="userHint">3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -. Nimm einen Spitznamen.</p>
         <label for="pass">Passwort</label>
-        <input id="pass" type="password" autocomplete="new-password" aria-describedby="passHint">
-        <p class="hint" id="passHint">Mindestens 6 Zeichen. Es kann nicht zurückgesetzt werden, also merk es dir.</p>
+        <div class="pw"><input id="pass" type="password" autocomplete="new-password" aria-describedby="passHint"><button type="button" class="eye" id="eye" aria-label="Passwort anzeigen" aria-pressed="false">Zeigen</button></div>
+        <p class="hint" id="passHint">Mindestens 8 Zeichen. Es kann nicht zurückgesetzt werden, also merk es dir.</p>
+        <div id="pass2Wrap">
+          <label for="pass2">Passwort wiederholen</label>
+          <input id="pass2" type="password" autocomplete="new-password">
+        </div>
         <button class="btn" type="submit" id="authBtn">Konto erstellen</button>
         <p class="err" id="authErr" role="alert"></p>
+        <p class="switch"><span id="switchText">Schon ein Konto?</span> <button type="button" class="link inline" id="switchBtn">Anmelden</button></p>
       </form>
+
+      <div class="preview" id="preview" aria-hidden="true">
+        <div class="stars ghost"></div>
+        <p>Nach dem Anmelden kannst du hier bewerten.</p>
+      </div>
 
       <div id="ratePart" hidden>
         <p class="hi" id="hi"></p>
@@ -115,20 +132,28 @@ const nameOf = user => user.email.replace(DOMAIN, "");
 let mode = "new";
 const setMode = m => {
   mode = m;
-  $("tabNew").setAttribute("aria-selected", m === "new");
-  $("tabLogin").setAttribute("aria-selected", m === "login");
-  $("authBtn").textContent = m === "new" ? "Konto erstellen" : "Anmelden";
-  $("pass").autocomplete = m === "new" ? "new-password" : "current-password";
-  $("passHint").hidden = m !== "new"; $("userHint").hidden = m !== "new";
+  const neu = m === "new";
+  $("formTitle").textContent = neu ? "Erstell dein Konto" : "Willkommen zurück";
+  $("formSub").textContent = neu ? "Erst ein Konto, dann die Sterne. So kann jeder nur einmal bewerten." : "Melde dich mit deinem Benutzernamen und Passwort an.";
+  $("authBtn").textContent = neu ? "Konto erstellen" : "Anmelden";
+  $("pass").autocomplete = neu ? "new-password" : "current-password";
+  $("passHint").hidden = !neu; $("userHint").hidden = !neu; $("pass2Wrap").hidden = !neu;
+  $("switchText").textContent = neu ? "Schon ein Konto?" : "Noch kein Konto?";
+  $("switchBtn").textContent = neu ? "Anmelden" : "Konto erstellen";
   $("authErr").textContent = "";
 };
-$("tabNew").onclick = () => setMode("new");
-$("tabLogin").onclick = () => setMode("login");
-["user", "pass"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
+$("switchBtn").onclick = () => { setMode(mode === "new" ? "login" : "new"); $("user").focus(); };
+$("eye").onclick = () => {
+  const show = $("pass").type === "password";
+  $("pass").type = show ? "text" : "password"; $("pass2").type = $("pass").type;
+  $("eye").textContent = show ? "Verbergen" : "Zeigen";
+  $("eye").setAttribute("aria-pressed", show); $("eye").setAttribute("aria-label", show ? "Passwort verbergen" : "Passwort anzeigen");
+};
+["user", "pass", "pass2"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
 
 const MSG = {
   "auth/email-already-in-use": "Dieser Name ist schon vergeben. Nimm einen anderen.",
-  "auth/weak-password": "Das Passwort braucht mindestens 6 Zeichen.",
+  "auth/weak-password": "Das Passwort braucht mindestens 8 Zeichen.",
   "auth/invalid-credential": "Name oder Passwort stimmt nicht.",
   "auth/wrong-password": "Name oder Passwort stimmt nicht.",
   "auth/user-not-found": "Name oder Passwort stimmt nicht.",
@@ -140,12 +165,14 @@ $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("user").value.trim().toLowerCase(), pw = $("pass").value;
   if (!/^[a-z0-9_-]{3,20}$/.test(name)) { $("authErr").textContent = "Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -"; $("user").focus(); return; }
-  if (pw.length < 6) { $("authErr").textContent = "Das Passwort braucht mindestens 6 Zeichen."; $("pass").focus(); return; }
+  if (mode === "new" && pw.length < 8) { $("authErr").textContent = "Das Passwort braucht mindestens 8 Zeichen."; $("pass").focus(); return; }
+  if (mode === "new" && pw !== $("pass2").value) { $("authErr").textContent = "Die beiden Passwörter sind nicht gleich."; $("pass2").focus(); return; }
+  if (!pw) { $("authErr").textContent = "Bitte gib dein Passwort ein."; $("pass").focus(); return; }
   $("authBtn").disabled = true;
   try {
     if (mode === "new") await createUserWithEmailAndPassword(auth, name + DOMAIN, pw);
     else await signInWithEmailAndPassword(auth, name + DOMAIN, pw);
-    $("pass").value = "";
+    $("pass").value = ""; $("pass2").value = "";
   } catch (err) {
     $("authErr").textContent = MSG[err.code] || "Das hat nicht geklappt. Versuch es nochmal.";
   }
@@ -155,6 +182,7 @@ $("authForm").addEventListener("submit", async e => {
 const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
 for (let n = 1; n <= 5; n++) $("stars").insertAdjacentHTML("beforeend", `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? "Stern" : "Sterne"}" aria-pressed="false">${star}</button>`);
 const btns = [...$("stars").children];
+document.querySelector(".stars.ghost").innerHTML = star.repeat(5);
 let pick = 0;
 const paint = n => btns.forEach(b => b.classList.toggle("on", +b.dataset.n <= n));
 btns.forEach(b => {
@@ -191,7 +219,7 @@ $("logout").addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, async user => {
   $("loading").hidden = true;
-  $("authForm").hidden = !!user; $("ratePart").hidden = !user;
+  $("authForm").hidden = !!user; $("ratePart").hidden = !user; $("preview").hidden = !!user;
   if (!user) { setMode(mode); return; }
   $("hi").textContent = "Hi " + nameOf(user) + "!";
   pick = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
