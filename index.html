@@ -327,7 +327,6 @@ $("hash").addEventListener("click", () => {
   if (isAdmin) return;
   const box = $("adminLogin"); box.hidden = !box.hidden;
   if (!box.hidden) { replay(box, "swap"); box.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("user").focus(), 400); }
-}); setTimeout(() => $("user").focus(), 400); }
 });
 
 // admin login at the bottom
