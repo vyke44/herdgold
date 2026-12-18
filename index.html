@@ -99,7 +99,7 @@ h1{animation:rise .6s ease .1s both}
 .rm{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--err);background:transparent;color:var(--err);cursor:pointer}
 .rm.sure{background:var(--err);color:var(--bg)}
 .spacer{height:110svh}
-.adminBox{margin:0 auto 64px;max-width:520px;padding:0 20px}
+.adminBox{margin:-24px auto 64px;max-width:520px;padding:0 20px}
 .adminBox .panel{padding:24px;animation:none}
 .adminBox h2{font-size:20px}
 .adminBox .btn{margin-top:16px;padding:12px 22px;font-size:16px}
@@ -158,9 +158,7 @@ h1{animation:rise .6s ease .1s both}
   </div>
 </main>
 
-<div class="spacer" aria-hidden="true"></div>
-
-<section class="adminBox" id="adminLogin">
+<section class="adminBox" id="adminLogin" hidden>
   <form class="panel" id="authForm" novalidate>
     <h2 data-t="adminTitle">Admin</h2>
     <label for="user" data-t="user">Benutzername</label>
@@ -321,6 +319,16 @@ const loadAdmin = async () => {
 $("refresh").onclick = async () => { $("refresh").disabled = true; try { await loadAdmin(); } catch (e) {} $("refresh").disabled = false; };
 $("logout").onclick = () => signOut(auth);
 
+// secret: tap the logo 5 times quickly to open the admin login
+let taps = 0, tapTimer;
+document.querySelector(".brand img").addEventListener("click", () => {
+  taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
+  if (taps < 5 || isAdmin) return;
+  taps = 0;
+  const box = $("adminLogin"); box.hidden = !box.hidden;
+  if (!box.hidden) { replay(box, "swap"); box.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("user").focus(), 400); }
+});
+
 // admin login at the bottom
 $("eye").onclick = () => {
   const show = $("pass").type === "password";
@@ -370,7 +378,7 @@ onAuthStateChanged(auth, async user => {
     }
     await signOut(auth); $("authErr").textContent = t("eNoAdmin"); return;
   }
-  $("adminPart").hidden = true; $("ratePart").hidden = false; $("info").hidden = false; $("adminLogin").hidden = false;
+  $("adminPart").hidden = true; $("ratePart").hidden = false; $("info").hidden = false;
   $("h1").dataset.t = "h1Rate"; $("h1").textContent = t("h1Rate"); replay($("ratePart"), "swap");
   pick = 0; voted = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
   $("send").hidden = false; $("send").disabled = true; $("note").textContent = "";
