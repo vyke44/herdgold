@@ -58,6 +58,27 @@ input:focus{border-color:var(--gold);outline:none}
 .stars.ghost svg{width:36px;height:36px;fill:var(--off)}
 details summary{cursor:pointer;text-decoration:underline;min-height:44px;display:flex;align-items:center}
 details p{margin-top:8px}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes spinIn{from{opacity:0;transform:rotate(-180deg) scale(.4)}to{opacity:1;transform:none}}
+@keyframes swap{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+@keyframes glow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px rgba(199,162,70,.8))}}
+@keyframes fly{to{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.6)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.brand img{animation:spinIn .8s cubic-bezier(.2,.8,.2,1) both,float 4s ease-in-out 1s infinite}
+.brand{animation:rise .6s ease both}
+h1{animation:rise .6s ease .1s both}
+.panel{animation:rise .7s ease .2s both}
+.foot{animation:rise .7s ease .3s both}
+.swap{animation:swap .35s ease both}
+.shake{animation:shake .45s ease}
+.stars button.pop{animation:pop .4s ease}
+.stars.done button.on{animation:glow 1.6s ease-in-out 2}
+.btn:active{transform:scale(.96)}
+.burst{position:fixed;pointer-events:none;width:22px;height:22px;z-index:20;fill:var(--gold);animation:fly 1s cubic-bezier(.2,.7,.3,1) forwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.burst{display:none}}
 [hidden]{display:none!important}
 .info{margin-top:24px;font-size:15px;color:var(--muted)}
 .info p+p,.info details{margin-top:12px}
@@ -190,7 +211,8 @@ const setMode = m => {
   $("switchBtn").textContent = t(neu ? "btnLogin" : "btnNew");
   $("authErr").textContent = "";
 };
-$("switchBtn").onclick = () => { setMode(mode === "new" ? "login" : "new"); $("user").focus(); };
+const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+$("switchBtn").onclick = () => { setMode(mode === "new" ? "login" : "new"); replay($("authForm"), "swap"); $("user").focus(); };
 $("eye").onclick = () => {
   const show = $("pass").type === "password";
   $("pass").type = show ? "text" : "password"; $("pass2").type = $("pass").type;
@@ -199,6 +221,7 @@ $("eye").onclick = () => {
 };
 ["user", "pass", "pass2"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
 
+new MutationObserver(() => { if ($("authErr").textContent) replay($("authForm"), "shake"); }).observe($("authErr"), { childList: true, characterData: true, subtree: true });
 const MSG = { "auth/email-already-in-use":"eTaken", "auth/weak-password":"ePass8", "auth/invalid-credential":"eWrong", "auth/wrong-password":"eWrong", "auth/user-not-found":"eWrong", "auth/too-many-requests":"eMany", "auth/network-request-failed":"eNet" };
 
 $("authForm").addEventListener("submit", async e => {
@@ -230,12 +253,28 @@ btns.forEach(b => {
   b.addEventListener("mouseleave", () => !b.disabled && paint(pick));
   b.addEventListener("click", () => {
     pick = +b.dataset.n; paint(pick);
+    btns.slice(0, pick).forEach((x, i) => setTimeout(() => replay(x, "pop"), i * 60));
     btns.forEach(x => x.setAttribute("aria-pressed", x === b));
     $("send").disabled = false;
   });
 });
 
 let voted = 0;
+const celebrate = () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  $("stars").classList.add("done");
+  const r = $("stars").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const a = Math.PI * 2 * i / 18, d = 90 + Math.random() * 90;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("class", "burst");
+    el.innerHTML = '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/>';
+    el.style.left = cx - 11 + "px"; el.style.top = cy - 11 + "px";
+    el.style.setProperty("--x", Math.cos(a) * d + "px"); el.style.setProperty("--y", Math.sin(a) * d + "px");
+    el.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
+  }
+};
 const showVoted = s => {
   paint(s); btns.forEach(b => b.disabled = true);
   $("send").hidden = true;
@@ -248,7 +287,7 @@ $("send").addEventListener("click", async () => {
   $("send").disabled = true; $("note").textContent = t("sending");
   try {
     await setDoc(doc(db, "votes", user.uid), { name: nameOf(user), stars: pick, at: serverTimestamp() });
-    showVoted(pick);
+    showVoted(pick); celebrate();
   } catch (err) {
     const snap = await getDoc(doc(db, "votes", user.uid)).catch(() => null);
     if (snap && snap.exists()) showVoted(snap.data().stars);
@@ -275,6 +314,7 @@ $("logout").addEventListener("click", () => signOut(auth));
 onAuthStateChanged(auth, async user => {
   $("loading").hidden = true;
   $("authForm").hidden = !!user; $("ratePart").hidden = !user;
+  replay(user ? $("ratePart") : $("authForm"), "swap"); $("stars").classList.remove("done");
   $("h1").dataset.t = user ? "h1Rate" : "h1Login"; $("h1").textContent = t($("h1").dataset.t);
   if (!user) { setMode(mode); return; }
   $("hi").textContent = t("hi").replace("{n}", nameOf(user));
