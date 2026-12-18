@@ -25,6 +25,8 @@ main{min-height:100svh;display:flex;align-items:center;padding:72px 0 48px}
 .lead{font-size:clamp(19px,1.8vw,22px);margin-top:24px;color:var(--lead);max-width:32ch}
 .small{margin-top:32px;font-size:15px;color:var(--muted);max-width:42ch}
 .top{position:fixed;top:16px;right:16px;z-index:5;display:flex;gap:8px}
+.hash{position:fixed;top:16px;left:16px;z-index:5;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:20px;cursor:pointer;opacity:.5}
+.hash:hover{opacity:1}
 .theme{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;background:var(--panel);color:var(--ink)}
 .panel{background:var(--panel);padding:clamp(24px,4vw,48px);border-radius:24px;transition:background .25s}
 .panel h2{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
@@ -113,6 +115,7 @@ h1{animation:rise .6s ease .1s both}
 <script>try{const t=localStorage.getItem("hg_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
+<button class="hash" type="button" id="hash" aria-label="Admin">#</button>
 <div class="top">
   <button class="theme" type="button" id="lang" aria-label="Sprache / Language">EN</button>
   <button class="theme" type="button" id="theme" aria-label="Hell oder dunkel">Hell</button>
@@ -319,14 +322,12 @@ const loadAdmin = async () => {
 $("refresh").onclick = async () => { $("refresh").disabled = true; try { await loadAdmin(); } catch (e) {} $("refresh").disabled = false; };
 $("logout").onclick = () => signOut(auth);
 
-// secret: tap the logo 5 times quickly to open the admin login
-let taps = 0, tapTimer;
-document.querySelector(".brand img").addEventListener("click", () => {
-  taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
-  if (taps < 5 || isAdmin) return;
-  taps = 0;
+// "#" button top left opens the admin login
+$("hash").addEventListener("click", () => {
+  if (isAdmin) return;
   const box = $("adminLogin"); box.hidden = !box.hidden;
   if (!box.hidden) { replay(box, "swap"); box.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("user").focus(), 400); }
+}); setTimeout(() => $("user").focus(), 400); }
 });
 
 // admin login at the bottom
