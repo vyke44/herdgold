@@ -98,6 +98,11 @@ h1{animation:rise .6s ease .1s both}
 .who .right{display:flex;align-items:center;gap:10px}
 .rm{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--err);background:transparent;color:var(--err);cursor:pointer}
 .rm.sure{background:var(--err);color:var(--bg)}
+.spacer{height:110svh}
+.adminBox{margin:0 auto 64px;max-width:520px;padding:0 20px}
+.adminBox .panel{padding:24px;animation:none}
+.adminBox h2{font-size:20px}
+.adminBox .btn{margin-top:16px;padding:12px 22px;font-size:16px}
 [hidden]{display:none!important}
 .info{margin-top:24px;font-size:15px;color:var(--muted)}
 .info p+p,.info details{margin-top:12px}
@@ -115,25 +120,16 @@ h1{animation:rise .6s ease .1s both}
 <main id="bewerten">
   <div class="wrap">
     <p class="brand"><img src="img/logo.png" alt="">Herdgold</p>
-    <h1 id="h1" data-t="h1Login">Herdgold bewerten</h1>
+    <h1 id="h1" data-t="h1Rate">Wie fandest du die Präsentation?</h1>
 
     <div class="panel" aria-live="polite">
       <p id="loading" data-t="loading">Lädt …</p>
 
-      <form id="authForm" novalidate hidden>
-        <h2 id="formTitle"></h2>
-        <label for="user" data-t="user">Benutzername</label>
-        <input id="user" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false">
-        <label for="pass" data-t="pass">Passwort</label>
-        <div class="pw"><input id="pass" type="password" autocomplete="new-password"><button type="button" class="eye" id="eye" aria-pressed="false"></button></div>
-        <div id="pass2Wrap">
-          <label for="pass2" data-t="pass2">Passwort wiederholen</label>
-          <input id="pass2" type="password" autocomplete="new-password">
-        </div>
-        <button class="btn" type="submit" id="authBtn"></button>
-        <p class="err" id="authErr" role="alert"></p>
-        <p class="switch"><span id="switchText"></span> <button type="button" class="link inline" id="switchBtn"></button></p>
-      </form>
+      <div id="ratePart" hidden>
+        <div class="stars" role="group" id="stars"></div>
+        <button class="btn" type="button" id="send" disabled data-t="send">Bewertung abschicken</button>
+        <p class="note" id="note" role="status"></p>
+      </div>
 
       <div id="adminPart" hidden>
         <p class="hi" id="adminHi"></p>
@@ -141,27 +137,20 @@ h1{animation:rise .6s ease .1s both}
         <div class="stars ghost big" id="avgStars"></div>
         <p class="count" id="count"></p>
         <div class="dist" id="dist"></div>
-        <h3 class="whoT" data-t="who">Wer hat was gegeben</h3>
+        <h3 class="whoT" data-t="who">Alle Bewertungen</h3>
         <ul class="who" id="who"></ul>
         <button class="btn" type="button" id="refresh" data-t="refresh">Aktualisieren</button>
-        <button class="link" type="button" id="logout2" data-t="logout">Abmelden</button>
-      </div>
-
-      <div id="ratePart" hidden>
-        <p class="hi" id="hi"></p>
-        <div class="stars" role="group" id="stars"></div>
-        <button class="btn" type="button" id="send" disabled data-t="send">Bewertung abschicken</button>
-        <p class="note" id="note" role="status"></p>
-        <div class="info">
-          <p data-t="info1"></p>
-          <p data-t="info2"></p>
-        </div>
         <button class="link" type="button" id="logout" data-t="logout">Abmelden</button>
       </div>
 
+      <p class="err" id="loadErr" role="alert"></p>
       <noscript><p>Bitte JavaScript einschalten. / Please enable JavaScript.</p></noscript>
     </div>
 
+    <div class="info" id="info">
+      <p data-t="info1"></p>
+      <p data-t="info2"></p>
+    </div>
     <details class="foot">
       <summary data-t="privacy">Datenschutz</summary>
       <p data-t="privacyText"></p>
@@ -169,9 +158,23 @@ h1{animation:rise .6s ease .1s both}
   </div>
 </main>
 
+<div class="spacer" aria-hidden="true"></div>
+
+<section class="adminBox" id="adminLogin">
+  <form class="panel" id="authForm" novalidate>
+    <h2 data-t="adminTitle">Admin</h2>
+    <label for="user" data-t="user">Benutzername</label>
+    <input id="user" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false">
+    <label for="pass" data-t="pass">Passwort</label>
+    <div class="pw"><input id="pass" type="password" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-pressed="false"></button></div>
+    <button class="btn" type="submit" id="authBtn" data-t="btnLogin">Anmelden</button>
+    <p class="err" id="authErr" role="alert"></p>
+  </form>
+</section>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -184,41 +187,42 @@ const app = initializeApp({
 });
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
+const DOMAIN = "@herdgold.app";
 
 const T = {
-  de: { loading:"Lädt …", h1Login:"Herdgold bewerten", h1Rate:"Wie fandest du die Präsentation?",
-    newTitle:"Konto erstellen", loginTitle:"Anmelden", user:"Benutzername", pass:"Passwort", pass2:"Passwort wiederholen",
-    show:"Zeigen", hide:"Verbergen", btnNew:"Konto erstellen", btnLogin:"Anmelden",
-    haveAcc:"Schon ein Konto?", noAcc:"Noch kein Konto?", send:"Bewertung abschicken", logout:"Abmelden",
-    hi:"Hi {n}!", sending:"Wird gesendet …", voted:"Danke! Du hast {s} von 5 Sternen gegeben.", voted1:"Danke! Du hast 1 von 5 Sternen gegeben.",
-    sendErr:"Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal.", star:"Stern", stars:"Sterne", starsGroup:"Sterne wählen",
+  de: { loading:"Lädt …", h1Rate:"Wie fandest du die Präsentation?", h1Admin:"Ergebnis",
+    send:"Bewertung abschicken", sending:"Wird gesendet …", voted:"Danke! Du hast {s} von 5 Sternen gegeben.", voted1:"Danke! Du hast 1 von 5 Sternen gegeben.",
+    sendErr:"Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal.", loadErr:"Die Seite konnte nicht laden. Prüf dein Internet und lade neu.",
+    star:"Stern", stars:"Sterne", starsGroup:"Sterne wählen",
     info1:"Herdgold ist eine ausgedachte Firma aus dem Schulprojekt „Frisch und fertig“. Hier wird nichts verkauft.",
-    info2:"Jedes Konto kann einmal bewerten. Dein Passwort kann nicht zurückgesetzt werden, also merk es dir.",
+    info2:"Jedes Handy kann einmal bewerten. Du musst dich nicht anmelden.",
     privacy:"Datenschutz",
-    privacyText:"Gespeichert werden nur dein Benutzername, deine Sterne und die Uhrzeit. Das Passwort liegt verschlüsselt bei Google Firebase, niemand kann es lesen. Die Seite läuft über GitHub Pages, die Daten liegen bei Google Firebase (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Konten und Bewertungen gelöscht. Nimm einen Spitznamen statt deines echten Namens.",
-    eName:"Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -", ePass8:"Das Passwort braucht mindestens 8 Zeichen.", eMatch:"Die beiden Passwörter sind nicht gleich.", ePassEmpty:"Bitte gib dein Passwort ein.",
-    eTaken:"Dieser Name ist schon vergeben.", eWrong:"Name oder Passwort stimmt nicht.", eMany:"Zu viele Versuche. Warte kurz.", eNet:"Keine Internetverbindung.", eOther:"Das hat nicht geklappt. Versuch es nochmal.",
-    light:"Hell", dark:"Dunkel", langBtn:"EN", adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren", who:"Wer hat was gegeben", whoNone:"Noch niemand.", rm:"Entfernen", rmSure:"Sicher?", removed:"entfernt" },
-  en: { loading:"Loading …", h1Login:"Rate Herdgold", h1Rate:"How did you like the presentation?",
-    newTitle:"Create account", loginTitle:"Log in", user:"Username", pass:"Password", pass2:"Repeat password",
-    show:"Show", hide:"Hide", btnNew:"Create account", btnLogin:"Log in",
-    haveAcc:"Already have an account?", noAcc:"No account yet?", send:"Send rating", logout:"Log out",
-    hi:"Hi {n}!", sending:"Sending …", voted:"Thanks! You gave {s} out of 5 stars.", voted1:"Thanks! You gave 1 out of 5 stars.",
-    sendErr:"That didn't work. Check your internet and try again.", star:"star", stars:"stars", starsGroup:"Choose stars",
+    privacyText:"Gespeichert werden nur deine Sterne, die Uhrzeit und eine zufällige Kennung für dein Gerät, damit jedes Gerät nur einmal bewertet. Es werden keine Namen gespeichert. Die Seite läuft über GitHub Pages, die Daten liegen bei Google Firebase (beide USA, dabei wird technisch deine IP-Adresse verarbeitet). Nach der Präsentation werden alle Bewertungen gelöscht.",
+    adminTitle:"Admin", user:"Benutzername", pass:"Passwort", show:"Zeigen", hide:"Verbergen", btnLogin:"Anmelden", logout:"Abmelden",
+    eWrong:"Name oder Passwort stimmt nicht.", eMany:"Zu viele Versuche. Warte kurz.", eNet:"Keine Internetverbindung.", eOther:"Das hat nicht geklappt. Versuch es nochmal.", eNoAdmin:"Dieses Konto ist kein Admin.",
+    adminHi:"Admin: {n}", count:"{c} Bewertungen", count1:"1 Bewertung", count0:"Noch keine Bewertungen", refresh:"Aktualisieren",
+    who:"Alle Bewertungen", whoNone:"Noch niemand.", rm:"Entfernen", rmSure:"Sicher?", removed:"entfernt",
+    light:"Hell", dark:"Dunkel", langBtn:"EN" },
+  en: { loading:"Loading …", h1Rate:"How did you like the presentation?", h1Admin:"Result",
+    send:"Send rating", sending:"Sending …", voted:"Thanks! You gave {s} out of 5 stars.", voted1:"Thanks! You gave 1 out of 5 stars.",
+    sendErr:"That didn't work. Check your internet and try again.", loadErr:"The page couldn't load. Check your internet and reload.",
+    star:"star", stars:"stars", starsGroup:"Choose stars",
     info1:"Herdgold is a made-up company from the school project “Frisch und fertig”. Nothing is sold here.",
-    info2:"Each account can rate once. Your password can't be reset, so remember it.",
+    info2:"Each phone can rate once. You don't need to log in.",
     privacy:"Privacy",
-    privacyText:"Only your username, your stars and the time are stored. Your password is stored encrypted by Google Firebase and nobody can read it. The site runs on GitHub Pages and the data is stored by Google Firebase (both USA; your IP address is processed for technical reasons). All accounts and ratings will be deleted after the presentation. Use a nickname, not your real name.",
-    eName:"The name needs 3 to 20 characters: letters, numbers, _ or -", ePass8:"The password needs at least 8 characters.", eMatch:"The two passwords don't match.", ePassEmpty:"Please enter your password.",
-    eTaken:"This name is already taken.", eWrong:"Wrong name or password.", eMany:"Too many attempts. Wait a moment.", eNet:"No internet connection.", eOther:"That didn't work. Please try again.",
-    light:"Light", dark:"Dark", langBtn:"DE", adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh", who:"Who gave what", whoNone:"Nobody yet.", rm:"Remove", rmSure:"Sure?", removed:"removed" }
+    privacyText:"Only your stars, the time and a random ID for your device are stored, so each device rates once. No names are stored. The site runs on GitHub Pages and the data is stored by Google Firebase (both USA; your IP address is processed for technical reasons). All ratings will be deleted after the presentation.",
+    adminTitle:"Admin", user:"Username", pass:"Password", show:"Show", hide:"Hide", btnLogin:"Log in", logout:"Log out",
+    eWrong:"Wrong name or password.", eMany:"Too many attempts. Wait a moment.", eNet:"No internet connection.", eOther:"That didn't work. Please try again.", eNoAdmin:"This account is not an admin.",
+    adminHi:"Admin: {n}", count:"{c} ratings", count1:"1 rating", count0:"No ratings yet", refresh:"Refresh",
+    who:"All ratings", whoNone:"Nobody yet.", rm:"Remove", rmSure:"Sure?", removed:"removed",
+    light:"Light", dark:"Dark", langBtn:"DE" }
 };
 let lang = (() => { try { return localStorage.getItem("hg_lang"); } catch (e) { return null; } })() || (navigator.language || "de").slice(0, 2);
 if (!T[lang]) lang = "en";
 const t = k => T[lang][k];
-const DOMAIN = "@herdgold.app";
-let isAdmin = false, lastVotes = [], lastDocs = [];
-const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
+let isAdmin = false, lastDocs = [], voted = 0, pick = 0;
+
+const isLight = () => { const th = document.documentElement.dataset.theme; return th ? th === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
 const themeLabel = () => { $("theme").textContent = isLight() ? t("dark") : t("light"); };
 $("theme").onclick = () => {
   const next = isLight() ? "dark" : "light";
@@ -227,58 +231,14 @@ $("theme").onclick = () => {
   themeLabel();
 };
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", themeLabel);
-themeLabel();
 
-const nameOf = user => user.email.replace(DOMAIN, "");
-
-let mode = "new";
-const setMode = m => {
-  mode = m;
-  const neu = m === "new";
-  $("formTitle").textContent = t(neu ? "newTitle" : "loginTitle");
-  $("authBtn").textContent = t(neu ? "btnNew" : "btnLogin");
-  $("pass").autocomplete = neu ? "new-password" : "current-password";
-  $("pass2Wrap").hidden = !neu;
-  $("switchText").textContent = t(neu ? "haveAcc" : "noAcc");
-  $("switchBtn").textContent = t(neu ? "btnLogin" : "btnNew");
-  $("authErr").textContent = "";
-};
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
-$("switchBtn").onclick = () => { setMode(mode === "new" ? "login" : "new"); replay($("authForm"), "swap"); $("user").focus(); };
-$("eye").onclick = () => {
-  const show = $("pass").type === "password";
-  $("pass").type = show ? "text" : "password"; $("pass2").type = $("pass").type;
-  $("eye").textContent = t(show ? "hide" : "show");
-  $("eye").setAttribute("aria-pressed", show);
-};
-["user", "pass", "pass2"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
+const fmtTime = d => d.at?.toDate ? d.at.toDate().toLocaleString(lang === "de" ? "de-DE" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
 
-new MutationObserver(() => { if ($("authErr").textContent) replay($("authForm"), "shake"); }).observe($("authErr"), { childList: true, characterData: true, subtree: true });
-const MSG = { "auth/email-already-in-use":"eTaken", "auth/weak-password":"ePass8", "auth/invalid-credential":"eWrong", "auth/wrong-password":"eWrong", "auth/user-not-found":"eWrong", "auth/too-many-requests":"eMany", "auth/network-request-failed":"eNet" };
-
-$("authForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const name = $("user").value.trim().toLowerCase(), pw = $("pass").value;
-  if (!/^[a-z0-9_-]{3,20}$/.test(name)) { $("authErr").textContent = t("eName"); $("user").focus(); return; }
-  if (mode === "new" && pw.length < 8) { $("authErr").textContent = t("ePass8"); $("pass").focus(); return; }
-  if (mode === "new" && pw !== $("pass2").value) { $("authErr").textContent = t("eMatch"); $("pass2").focus(); return; }
-  if (!pw) { $("authErr").textContent = t("ePassEmpty"); $("pass").focus(); return; }
-  $("authBtn").disabled = true;
-  try {
-    if (mode === "new") await createUserWithEmailAndPassword(auth, name + DOMAIN, pw);
-    else await signInWithEmailAndPassword(auth, name + DOMAIN, pw);
-    $("pass").value = ""; $("pass2").value = "";
-  } catch (err) {
-    $("authErr").textContent = t(MSG[err.code] || "eOther");
-  }
-  $("authBtn").disabled = false;
-});
-
+// stars
 const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
-for (let n = 1; n <= 5; n++) $("stars").insertAdjacentHTML("beforeend", `<button type="button" data-n="${n}" data-l="${n}" aria-pressed="false">${star}</button>`);
+for (let n = 1; n <= 5; n++) $("stars").insertAdjacentHTML("beforeend", `<button type="button" data-l="${n}" data-n="${n}" aria-pressed="false">${star}</button>`);
 const btns = [...$("stars").children];
-
-let pick = 0;
 const paint = n => btns.forEach(b => b.classList.toggle("on", +b.dataset.n <= n));
 btns.forEach(b => {
   b.addEventListener("mouseenter", () => !b.disabled && paint(+b.dataset.n));
@@ -290,8 +250,6 @@ btns.forEach(b => {
     $("send").disabled = false;
   });
 });
-
-let voted = 0;
 const celebrate = () => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   $("stars").classList.add("done");
@@ -308,17 +266,16 @@ const celebrate = () => {
   }
 };
 const showVoted = s => {
-  paint(s); btns.forEach(b => b.disabled = true);
+  voted = s; paint(s); btns.forEach(b => b.disabled = true);
   $("send").hidden = true;
-  voted = s; $("note").textContent = s === 1 ? t("voted1") : t("voted").replace("{s}", s);
+  $("note").textContent = s === 1 ? t("voted1") : t("voted").replace("{s}", s);
 };
-
 $("send").addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user || !pick) return;
   $("send").disabled = true; $("note").textContent = t("sending");
   try {
-    await setDoc(doc(db, "votes", user.uid), { name: nameOf(user), stars: pick, at: serverTimestamp() });
+    await setDoc(doc(db, "votes", user.uid), { stars: pick, at: serverTimestamp() });
     showVoted(pick); celebrate();
   } catch (err) {
     const snap = await getDoc(doc(db, "votes", user.uid)).catch(() => null);
@@ -327,37 +284,20 @@ $("send").addEventListener("click", async () => {
   }
 });
 
-const applyLang = () => {
-  document.documentElement.lang = lang;
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
-  $("lang").textContent = t("langBtn");
-  $("stars").setAttribute("aria-label", t("starsGroup"));
-  btns.forEach(b => b.setAttribute("aria-label", b.dataset.l + " " + (b.dataset.l === "1" ? t("star") : t("stars"))));
-  $("eye").textContent = t($("pass").type === "password" ? "show" : "hide");
-  setMode(mode); themeLabel();
-  const u = auth.currentUser; if (u) $("hi").textContent = t("hi").replace("{n}", nameOf(u));
-  if (isAdmin) { renderAdmin(); $("h1").textContent = lang === "de" ? "Ergebnis" : "Result"; }
-  if (voted) $("note").textContent = voted === 1 ? t("voted1") : t("voted").replace("{s}", voted);
-};
-$("lang").onclick = () => { lang = lang === "de" ? "en" : "de"; try { localStorage.setItem("hg_lang", lang); } catch (e) {} applyLang(); };
-applyLang();
-
-$("logout").addEventListener("click", () => signOut(auth));
-
+// admin view
 const renderAdmin = () => {
-  const n = lastVotes.length, sum = lastVotes.reduce((a, v) => a + v, 0);
+  const live = lastDocs.filter(d => !d.removed), n = live.length, sum = live.reduce((a, d) => a + d.stars, 0);
   const avg = n ? sum / n : 0;
   $("avg").textContent = n ? avg.toLocaleString(lang === "de" ? "de-DE" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–";
   $("avgStars").innerHTML = [1, 2, 3, 4, 5].map(i => star.replace("<svg", `<svg class="${i <= Math.round(avg) ? "on" : ""}"`)).join("");
   $("count").textContent = n === 0 ? t("count0") : n === 1 ? t("count1") : t("count").replace("{c}", n);
-  $("dist").innerHTML = [5, 4, 3, 2, 1].map(k => { const c = lastVotes.filter(v => v === k).length; return `<div><span>${k} ★</span><i><b style="width:${n ? c / n * 100 : 0}%"></b></i><span>${c}</span></div>`; }).join("");
-  const u = auth.currentUser; if (u) $("adminHi").textContent = t("adminHi").replace("{n}", nameOf(u));
+  $("dist").innerHTML = [5, 4, 3, 2, 1].map(k => { const c = live.filter(d => d.stars === k).length; return `<div><span>${k} ★</span><i><b style="width:${n ? c / n * 100 : 0}%"></b></i><span>${c}</span></div>`; }).join("");
+  const u = auth.currentUser; if (u && u.email) $("adminHi").textContent = t("adminHi").replace("{n}", u.email.replace(DOMAIN, ""));
   const ul = $("who"); ul.textContent = "";
   if (!lastDocs.length) { const li = document.createElement("li"); li.textContent = t("whoNone"); ul.appendChild(li); }
   lastDocs.forEach(d => {
     const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
-    a.textContent = String(d.name || "?"); b.textContent = "★".repeat(d.stars) + "☆".repeat(5 - d.stars);
-    b.setAttribute("aria-label", d.stars + "/5");
+    a.textContent = fmtTime(d); b.textContent = "★".repeat(d.stars) + "☆".repeat(5 - d.stars); b.setAttribute("aria-label", d.stars + "/5");
     const right = document.createElement("div"); right.className = "right"; right.append(b);
     if (d.removed) { li.className = "gone"; const g = document.createElement("small"); g.textContent = t("removed"); right.append(g); }
     else {
@@ -376,31 +316,68 @@ const loadAdmin = async () => {
   const snap = await getDocs(collection(db, "votes"));
   lastDocs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5)
     .sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
-  lastVotes = lastDocs.filter(d => !d.removed).map(d => d.stars);
   renderAdmin();
 };
 $("refresh").onclick = async () => { $("refresh").disabled = true; try { await loadAdmin(); } catch (e) {} $("refresh").disabled = false; };
-$("logout2").addEventListener("click", () => signOut(auth));
+$("logout").onclick = () => signOut(auth);
+
+// admin login at the bottom
+$("eye").onclick = () => {
+  const show = $("pass").type === "password";
+  $("pass").type = show ? "text" : "password";
+  $("eye").textContent = t(show ? "hide" : "show"); $("eye").setAttribute("aria-pressed", show);
+};
+["user", "pass"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
+new MutationObserver(() => { if ($("authErr").textContent) replay($("authForm"), "shake"); }).observe($("authErr"), { childList: true, characterData: true, subtree: true });
+const MSG = { "auth/invalid-credential":"eWrong", "auth/wrong-password":"eWrong", "auth/user-not-found":"eWrong", "auth/invalid-email":"eWrong", "auth/too-many-requests":"eMany", "auth/network-request-failed":"eNet" };
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("user").value.trim().toLowerCase(), pw = $("pass").value;
+  if (!/^[a-z0-9_-]{3,20}$/.test(name) || !pw) { $("authErr").textContent = t("eWrong"); return; }
+  $("authBtn").disabled = true;
+  try { await signInWithEmailAndPassword(auth, name + DOMAIN, pw); $("pass").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); }
+  catch (err) { $("authErr").textContent = t(MSG[err.code] || "eOther"); }
+  $("authBtn").disabled = false;
+});
+
+const applyLang = () => {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $("lang").textContent = t("langBtn");
+  $("stars").setAttribute("aria-label", t("starsGroup"));
+  btns.forEach(b => b.setAttribute("aria-label", b.dataset.l + " " + (b.dataset.l === "1" ? t("star") : t("stars"))));
+  $("eye").textContent = t($("pass").type === "password" ? "show" : "hide");
+  themeLabel();
+  if (isAdmin) renderAdmin();
+  if (voted) $("note").textContent = voted === 1 ? t("voted1") : t("voted").replace("{s}", voted);
+};
+$("lang").onclick = () => { lang = lang === "de" ? "en" : "de"; try { localStorage.setItem("hg_lang", lang); } catch (e) {} applyLang(); };
+applyLang();
 
 onAuthStateChanged(auth, async user => {
-  $("loading").hidden = true;
-  $("authForm").hidden = !!user; $("ratePart").hidden = !user;
-  replay(user ? $("ratePart") : $("authForm"), "swap"); $("stars").classList.remove("done");
-  $("h1").dataset.t = user ? "h1Rate" : "h1Login"; $("h1").textContent = t($("h1").dataset.t);
-  isAdmin = false; $("adminPart").hidden = true;
-  if (!user) { setMode(mode); return; }
-  try { await loadAdmin(); isAdmin = true; } catch (e) { isAdmin = false; }
-  if (isAdmin) {
-    $("ratePart").hidden = true; $("adminPart").hidden = false; replay($("adminPart"), "swap");
-    $("h1").textContent = lang === "de" ? "Ergebnis" : "Result"; return;
+  if (!user) {
+    try { await signInAnonymously(auth); } catch (e) { $("loading").hidden = true; $("loadErr").textContent = t("loadErr"); }
+    return;
   }
-  $("hi").textContent = t("hi").replace("{n}", nameOf(user));
-  pick = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
-  $("send").hidden = false; $("send").disabled = true; $("note").textContent = ""; voted = 0;
+  $("loading").hidden = true; $("loadErr").textContent = "";
+  isAdmin = false; $("stars").classList.remove("done");
+  if (!user.isAnonymous) {
+    try { await loadAdmin(); isAdmin = true; } catch (e) { isAdmin = false; }
+    if (isAdmin) {
+      $("ratePart").hidden = true; $("adminPart").hidden = false; $("info").hidden = true; $("adminLogin").hidden = true;
+      $("h1").dataset.t = "h1Admin"; $("h1").textContent = t("h1Admin"); replay($("adminPart"), "swap");
+      return;
+    }
+    await signOut(auth); $("authErr").textContent = t("eNoAdmin"); return;
+  }
+  $("adminPart").hidden = true; $("ratePart").hidden = false; $("info").hidden = false; $("adminLogin").hidden = false;
+  $("h1").dataset.t = "h1Rate"; $("h1").textContent = t("h1Rate"); replay($("ratePart"), "swap");
+  pick = 0; voted = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
+  $("send").hidden = false; $("send").disabled = true; $("note").textContent = "";
   try {
     const snap = await getDoc(doc(db, "votes", user.uid));
     if (snap.exists()) showVoted(snap.data().stars);
-  } catch (e) { /* no vote yet or offline */ }
+  } catch (e) { /* no vote yet */ }
 });
 </script>
 </body>
