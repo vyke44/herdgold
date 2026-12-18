@@ -10,139 +10,191 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0f2b3a;--navy2:#1b4257;--gold:#c7a246;--cream:#f6efdf;--tan:#ede4cf;--lemon:#ffe45c;--ink:#0f2b3a;--soft:#3d5260;--pad:clamp(20px,5vw,64px)}
+:root{--navy:#0f2b3a;--navy2:#1b4257;--gold:#c7a246;--lemon:#ffe45c;--cream:#f6efdf;--muted:#9fb0ba;--pad:clamp(20px,5vw,64px)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.03em;font-weight:800}
-h2{font-size:clamp(36px,5.5vw,72px)}
+body{margin:0;background:var(--navy);color:var(--cream);font:17px/1.55 "DM Sans",system-ui,sans-serif}
+h1{margin:0;font-size:clamp(40px,6vw,76px);line-height:1.02;letter-spacing:-.03em;font-weight:800}
 p{margin:0}
-img{display:block;max-width:100%;height:auto}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
-section{padding:clamp(80px,12vw,180px) 0}
-.btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;font-size:18px;text-decoration:none;padding:16px 28px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;transition:transform .15s ease,background .15s ease}
-.btn:hover{background:var(--lemon);transform:translateY(-2px)}
-.btn:active{transform:translateY(1px)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;background:var(--gold)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.js .rise{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
-.js .rise.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rise{opacity:1;transform:none}}
-</style>
-</head>
-<body>
-
-<style>
-.rate{background:var(--navy);color:var(--cream);min-height:100svh;display:flex;align-items:center;padding:48px 0}
-.rate .wrap{width:100%}
+main{min-height:100svh;display:flex;align-items:center;padding:48px 0}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
 .brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:24px;margin-bottom:40px}
 .brand img{width:64px;height:64px}
-.panel{background:var(--navy2)}
-.small{margin-top:32px;font-size:15px;color:#9fb0ba;max-width:40ch}
-.rate .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
-.rate h1{font-size:clamp(40px,6vw,76px)}
-.rate p.t{font-size:clamp(19px,1.8vw,22px);margin-top:24px;color:#e8e1cf;max-width:32ch}
+.lead{font-size:clamp(19px,1.8vw,22px);margin-top:24px;color:#e8e1cf;max-width:32ch}
+.small{margin-top:32px;font-size:15px;color:var(--muted);max-width:42ch}
 .panel{background:var(--navy2);padding:clamp(24px,4vw,48px)}
-.panel label{display:block;font-weight:700;font-size:19px;margin-bottom:12px}
-.panel input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--navy2);background:var(--cream);color:var(--navy);border-radius:0}
-.panel .row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
-.hi{font-size:22px;font-weight:700}
-.stars{display:flex;gap:6px;margin:20px 0 24px}
+.tabs{display:flex;gap:8px;margin-bottom:24px}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:16px;min-height:48px;border:0;border-radius:999px;cursor:pointer;background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px #2e5a71}
+.tabs button[aria-selected=true]{background:var(--cream);color:var(--navy);box-shadow:none}
+label{display:block;font-weight:700;font-size:17px;margin:16px 0 8px}
+input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--navy);background:var(--cream);color:var(--navy);border-radius:0}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
+.btn{display:inline-block;margin-top:24px;background:var(--gold);color:var(--navy);font:inherit;font-weight:800;font-size:18px;padding:16px 28px;border:0;border-radius:999px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:var(--lemon);transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;background:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.err{color:#ffb4a8;font-size:16px;margin-top:12px;min-height:1.4em}
+.hi{font-size:24px;font-weight:800}
+.stars{display:flex;gap:6px;margin:20px 0 4px}
 .stars button{width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;color:#4b6878;transition:transform .15s,color .15s}
 .stars button svg{width:100%;height:100%;fill:currentColor}
 .stars button.on{color:var(--gold)}
-.stars button:hover{transform:scale(1.12)}
-.stars button:disabled{cursor:default;transform:none}
+.stars button:hover:not(:disabled){transform:scale(1.12)}
+.stars button:disabled{cursor:default}
 .note{margin-top:16px;color:var(--gold);font-size:18px;min-height:1.5em}
-.err{color:#ffb4a8;font-size:16px;margin-top:10px;min-height:1.4em}
-.link{background:none;border:0;color:#c9d3d9;text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:44px}
+.link{display:block;margin-top:20px;background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:44px}
 [hidden]{display:none!important}
-@media(max-width:760px){.rate .wrap{grid-template-columns:1fr}.stars button{width:52px;height:52px}}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.stars button{width:52px;height:52px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<main class="rate" id="bewerten">
+</head>
+<body>
+<main id="bewerten">
   <div class="wrap">
     <div>
       <p class="brand"><img src="img/logo.png" alt="">Herdgold</p>
       <h1>Wie fandest du die Präsentation?</h1>
-      <p class="t">Gib Herdgold bis zu fünf Sterne. Jedes Handy kann einmal bewerten.</p>
-      <p class="small">Herdgold ist eine ausgedachte Firma aus dem Schulprojekt „Frisch und fertig“. Hier wird nichts verkauft.</p>
+      <p class="lead">Melde dich mit einem Benutzernamen an und gib Herdgold bis zu fünf Sterne. Jeder Name kann einmal bewerten.</p>
+      <p class="small">Herdgold ist eine ausgedachte Firma aus dem Schulprojekt „Frisch und fertig“. Hier wird nichts verkauft. Nimm einen Spitznamen und kein Passwort, das du woanders benutzt.</p>
     </div>
-    <div class="panel">
-      <form id="nameForm" novalidate>
-        <label for="nick">Dein Name (ein Spitzname reicht)</label>
-        <input id="nick" name="nick" autocomplete="nickname" maxlength="30" aria-describedby="nickErr">
-        <p class="err" id="nickErr" role="alert"></p>
-        <div class="row"><button class="btn" type="submit">Weiter</button></div>
+
+    <div class="panel" aria-live="polite">
+      <p id="loading">Lädt …</p>
+
+      <form id="authForm" novalidate hidden>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tabNew" aria-selected="true">Neu hier</button>
+          <button type="button" role="tab" id="tabLogin" aria-selected="false">Anmelden</button>
+        </div>
+        <label for="user">Benutzername</label>
+        <input id="user" autocomplete="username" maxlength="20" aria-describedby="userHint">
+        <p class="hint" id="userHint">3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -</p>
+        <label for="pass">Passwort</label>
+        <input id="pass" type="password" autocomplete="new-password" aria-describedby="passHint">
+        <p class="hint" id="passHint">Mindestens 6 Zeichen. Es kann nicht zurückgesetzt werden, also merk es dir.</p>
+        <button class="btn" type="submit" id="authBtn">Konto erstellen</button>
+        <p class="err" id="authErr" role="alert"></p>
       </form>
+
       <div id="ratePart" hidden>
         <p class="hi" id="hi"></p>
         <div class="stars" role="group" aria-label="Sterne wählen" id="stars"></div>
         <button class="btn" type="button" id="send" disabled>Bewertung abschicken</button>
         <p class="note" id="note" role="status"></p>
-        <button class="link" type="button" id="rename">Nicht du? Name ändern</button>
+        <button class="link" type="button" id="logout">Abmelden</button>
       </div>
+
       <noscript><p>Zum Bewerten bitte JavaScript einschalten.</p></noscript>
     </div>
   </div>
 </main>
 
-<script>
-{
-  const $ = id => document.getElementById(id);
-  // Rating: fill these in from the Google Form's pre-filled link
-  const FORM = { id: '', name: '', rating: '' };
-  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-                  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
-  const starsEl = $('stars');
-  for (let n = 1; n <= 5; n++) starsEl.insertAdjacentHTML('beforeend', `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'Stern' : 'Sterne'}" aria-pressed="false">${star}</button>`);
-  const btns = [...starsEl.children];
-  let pick = 0;
-  const paint = n => btns.forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
-  const showRate = () => {
-    const name = store.get('hg_name'), voted = store.get('hg_vote');
-    $('nameForm').hidden = !!name; $('ratePart').hidden = !name;
-    if (!name) return;
-    $('hi').textContent = 'Hi ' + name + '!';
-    if (voted) {
-      paint(+voted); btns.forEach(b => b.disabled = true);
-      $('send').hidden = true; $('rename').hidden = true;
-      $('note').textContent = 'Du hast schon bewertet: ' + voted + ' von 5 Sternen. Danke!';
-    } else if (!FORM.id) {
-      $('send').disabled = true; $('note').textContent = 'Die Bewertung startet gleich nach der Präsentation.';
-    }
-  };
-  $('nameForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = $('nick').value.trim();
-    if (v.length < 2) { $('nickErr').textContent = 'Bitte gib mindestens 2 Zeichen ein.'; return; }
-    store.set('hg_name', v); showRate();
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBKDOqCPdWgkvQ3_cFUBQwbOS-cQsqLgdg",
+  authDomain: "herd-gold.firebaseapp.com",
+  projectId: "herd-gold",
+  storageBucket: "herd-gold.firebasestorage.app",
+  messagingSenderId: "988232391975",
+  appId: "1:988232391975:web:d24735c9d24a6aeaab5d02"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const DOMAIN = "@herdgold.app";
+const nameOf = user => user.email.replace(DOMAIN, "");
+
+let mode = "new";
+const setMode = m => {
+  mode = m;
+  $("tabNew").setAttribute("aria-selected", m === "new");
+  $("tabLogin").setAttribute("aria-selected", m === "login");
+  $("authBtn").textContent = m === "new" ? "Konto erstellen" : "Anmelden";
+  $("pass").autocomplete = m === "new" ? "new-password" : "current-password";
+  $("passHint").hidden = m !== "new"; $("userHint").hidden = m !== "new";
+  $("authErr").textContent = "";
+};
+$("tabNew").onclick = () => setMode("new");
+$("tabLogin").onclick = () => setMode("login");
+["user", "pass"].forEach(id => $(id).addEventListener("input", () => $("authErr").textContent = ""));
+
+const MSG = {
+  "auth/email-already-in-use": "Dieser Name ist schon vergeben. Nimm einen anderen.",
+  "auth/weak-password": "Das Passwort braucht mindestens 6 Zeichen.",
+  "auth/invalid-credential": "Name oder Passwort stimmt nicht.",
+  "auth/wrong-password": "Name oder Passwort stimmt nicht.",
+  "auth/user-not-found": "Name oder Passwort stimmt nicht.",
+  "auth/too-many-requests": "Zu viele Versuche. Warte kurz und probier es nochmal.",
+  "auth/network-request-failed": "Keine Internetverbindung."
+};
+
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("user").value.trim().toLowerCase(), pw = $("pass").value;
+  if (!/^[a-z0-9_-]{3,20}$/.test(name)) { $("authErr").textContent = "Der Name braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, _ oder -"; $("user").focus(); return; }
+  if (pw.length < 6) { $("authErr").textContent = "Das Passwort braucht mindestens 6 Zeichen."; $("pass").focus(); return; }
+  $("authBtn").disabled = true;
+  try {
+    if (mode === "new") await createUserWithEmailAndPassword(auth, name + DOMAIN, pw);
+    else await signInWithEmailAndPassword(auth, name + DOMAIN, pw);
+    $("pass").value = "";
+  } catch (err) {
+    $("authErr").textContent = MSG[err.code] || "Das hat nicht geklappt. Versuch es nochmal.";
+  }
+  $("authBtn").disabled = false;
+});
+
+const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+for (let n = 1; n <= 5; n++) $("stars").insertAdjacentHTML("beforeend", `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? "Stern" : "Sterne"}" aria-pressed="false">${star}</button>`);
+const btns = [...$("stars").children];
+let pick = 0;
+const paint = n => btns.forEach(b => b.classList.toggle("on", +b.dataset.n <= n));
+btns.forEach(b => {
+  b.addEventListener("mouseenter", () => !b.disabled && paint(+b.dataset.n));
+  b.addEventListener("mouseleave", () => !b.disabled && paint(pick));
+  b.addEventListener("click", () => {
+    pick = +b.dataset.n; paint(pick);
+    btns.forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("send").disabled = false;
   });
-  $('nick').addEventListener('input', () => $('nickErr').textContent = '');
-  btns.forEach(b => {
-    b.addEventListener('mouseenter', () => !b.disabled && paint(+b.dataset.n));
-    b.addEventListener('mouseleave', () => !b.disabled && paint(pick));
-    b.addEventListener('click', () => {
-      pick = +b.dataset.n; paint(pick);
-      btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-      if (FORM.id) $('send').disabled = false;
-    });
-  });
-  $('send').addEventListener('click', async () => {
-    if (!pick || !FORM.id || store.get('hg_vote')) return;
-    $('send').disabled = true; $('note').textContent = 'Wird gesendet …';
-    const body = new URLSearchParams({ [FORM.name]: store.get('hg_name'), [FORM.rating]: pick });
-    try {
-      await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: 'POST', mode: 'no-cors', body });
-      store.set('hg_vote', pick); showRate();
-    } catch (e) {
-      $('send').disabled = false; $('note').textContent = 'Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal.';
-    }
-  });
-  $('rename').addEventListener('click', () => { try { localStorage.removeItem('hg_name'); } catch (e) {} $('nick').value = ''; showRate(); $('nick').focus(); });
-  showRate();
-}
+});
+
+const showVoted = s => {
+  paint(s); btns.forEach(b => b.disabled = true);
+  $("send").hidden = true;
+  $("note").textContent = `Danke! Du hast ${s} von 5 ${s === 1 ? "Stern" : "Sternen"} gegeben.`;
+};
+
+$("send").addEventListener("click", async () => {
+  const user = auth.currentUser;
+  if (!user || !pick) return;
+  $("send").disabled = true; $("note").textContent = "Wird gesendet …";
+  try {
+    await setDoc(doc(db, "votes", user.uid), { name: nameOf(user), stars: pick, at: serverTimestamp() });
+    showVoted(pick);
+  } catch (err) {
+    const snap = await getDoc(doc(db, "votes", user.uid)).catch(() => null);
+    if (snap && snap.exists()) showVoted(snap.data().stars);
+    else { $("send").disabled = false; $("note").textContent = "Das hat nicht geklappt. Prüf dein Internet und versuch es nochmal."; }
+  }
+});
+
+$("logout").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  $("loading").hidden = true;
+  $("authForm").hidden = !!user; $("ratePart").hidden = !user;
+  if (!user) { setMode(mode); return; }
+  $("hi").textContent = "Hi " + nameOf(user) + "!";
+  pick = 0; paint(0); btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
+  $("send").hidden = false; $("send").disabled = true; $("note").textContent = "";
+  try {
+    const snap = await getDoc(doc(db, "votes", user.uid));
+    if (snap.exists()) showVoted(snap.data().stars);
+  } catch (e) { /* no vote yet or offline */ }
+});
 </script>
 </body>
 </html>
