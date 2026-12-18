@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herdgold – Kochbox für zwei</title>
+<meta name="description" content="Herdgold: Kochbox mit Zitronen-Pasta für zwei Personen. Alle Zutaten im Karton, in 20 Minuten gekocht. Ein Schulprojekt.">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2b3a;--navy2:#1b4257;--gold:#c7a246;--cream:#f6efdf;--tan:#ede4cf;--lemon:#ffe45c;--ink:#0f2b3a;--soft:#3d5260;--pad:clamp(20px,5vw,64px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(36px,5.5vw,72px)}
+p{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+section{padding:clamp(80px,12vw,180px) 0}
+.btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;font-size:18px;text-decoration:none;padding:16px 28px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;transition:transform .15s ease,background .15s ease}
+.btn:hover{background:var(--lemon);transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.js .rise{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.js .rise.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rise{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--navy);color:var(--cream)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+nav .mark{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}
+nav .mark img{width:36px;height:36px}
+nav .links a{text-decoration:none;font-size:16px;margin-left:22px}
+nav .links a:hover{color:var(--gold)}
+nav .btn{padding:10px 18px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}}
+</style>
+<nav aria-label="Hauptmenü">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="img/logo.png" alt="">Herdgold</a>
+    <div class="links"><a href="#box">Die Box</a><a href="#rezept">Rezept</a><a href="#preis">Preis</a></div>
+    <a class="btn" href="#bestellen">Bestellen</a>
+  </div>
+</nav>
+
+<style>
+.hero{background:var(--navy);color:var(--cream);padding:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(100svh - 64px);padding-top:48px;padding-bottom:48px}
+.hero h1{font-size:clamp(52px,8.4vw,120px)}
+.hero h1 span{display:block;color:var(--gold)}
+.hero .lead{font-size:clamp(19px,1.8vw,23px);max-width:30ch;margin:32px 0 36px;color:#e8e1cf}
+.hero .facts{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:40px;font-size:16px;color:#c9d3d9}
+.hero .facts b{display:block;font-size:30px;color:var(--cream);line-height:1.1}
+.hero figure{margin:0;height:min(78svh,720px)}
+.hero figure img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr;min-height:0}.hero figure{height:62svh;margin:0 calc(var(--pad)*-1) calc(-48px)}}
+</style>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Herdgold<span>Kochbox für zwei</span></h1>
+      <p class="lead">Zitronen-Pasta mit Pilzen: alle Zutaten im Karton, nach Hause geliefert, in 20 Minuten selbst gekocht.</p>
+      <a class="btn" href="#bestellen">Jetzt bestellen – 29,99 €</a>
+      <div class="facts"><p><b>20 Min.</b>bis zum Essen</p><p><b>4</b>Sprachen auf der Karte</p><p><b>0</b>Plastiktüten</p></div>
+    </div>
+    <figure><img src="img/box.jpg" alt="Die Herdgold-Kochbox: brauner Karton mit dem runden Herdgold-Logo" width="1200" height="1200"></figure>
+  </div>
+</header>
+
+<style>
+.box .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:start}
+.box ul{list-style:none;padding:0;margin:40px 0 0}
+.box li{padding:20px 0}
+.box li+li{margin-top:4px}
+.box li b{display:block;font-size:24px;line-height:1.2}
+.box li span{color:var(--soft)}
+.box figure{margin:0}
+.box figcaption{margin-top:12px;font-size:15px;color:var(--soft)}
+.box .sk{width:100%;aspect-ratio:4/3;object-fit:cover}
+.box figure{position:sticky;top:96px}
+@media(max-width:760px){.box .wrap{grid-template-columns:1fr}.box figure{position:static}}
+</style>
+<section class="box" id="box">
+  <div class="wrap">
+    <div class="rise">
+      <h2>Was in der Box ist</h2>
+      <ul>
+        <li><b>Karton mit Logo</b><span>Stabil, leicht und recycelbar statt einer Holzkiste.</span></li>
+        <li><b>Papiertüten</b><span>Jede Zutat sauber getrennt.</span></li>
+        <li><b>Stoffsäckchen</b><span>Die Gewürze, zum Wiederverwenden.</span></li>
+        <li><b>Rezeptkarte</b><span>Auf Deutsch, Englisch, Spanisch und Französisch.</span></li>
+        <li><b>Zeitung als Polster</b><span>Kostenlos und schützt alles beim Versand.</span></li>
+      </ul>
+    </div>
+    <figure class="rise">
+      <img class="sk" src="img/skizze-verpackung.jpg" alt="Handskizze der Verpackung mit Karton, Papiertüten, Schnur, Gewürztüten und Zeitung" width="1000" height="650">
+      <figcaption>Die erste Skizze der Verpackung, von Hand gezeichnet.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+.rezept{background:var(--gold);color:var(--navy)}
+.rezept .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
+.lang{display:flex;flex-wrap:wrap;gap:8px}
+.lang button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--cream);color:var(--navy);cursor:pointer;transition:background .15s,transform .15s}
+.lang button:hover{transform:translateY(-2px)}
+.lang button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
+.card{margin-top:48px;background:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);transition:opacity .25s}
+.card.fade{opacity:.2}
+.card .side{background:var(--navy);color:var(--cream);padding:clamp(28px,4vw,56px)}
+.card .side img{width:120px;height:120px;margin-bottom:28px}
+.card h3{font-size:clamp(30px,3.6vw,46px)}
+.card .meta{margin-top:12px;color:var(--gold);font-weight:700}
+.card .main{padding:clamp(28px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.card h4{margin:0 0 12px;font-size:22px}
+.card ul,.card ol{margin:0;padding-left:1.2em}
+.card li{margin:6px 0}
+.card ol li::marker{font-weight:800;color:var(--gold)}
+@media(max-width:860px){.card,.card .main{grid-template-columns:1fr}}
+</style>
+<section class="rezept" id="rezept">
+  <div class="wrap">
+    <div class="head rise">
+      <h2>Das Rezept</h2>
+      <div class="lang" role="group" aria-label="Sprache der Rezeptkarte">
+        <button type="button" data-l="de" aria-pressed="true">Deutsch</button>
+        <button type="button" data-l="en" aria-pressed="false">English</button>
+        <button type="button" data-l="es" aria-pressed="false">Español</button>
+        <button type="button" data-l="fr" aria-pressed="false">Français</button>
+      </div>
+    </div>
+    <article class="card rise" id="card" aria-live="polite">
+      <div class="side">
+        <img src="img/logo.png" alt="Herdgold-Logo">
+        <h3 id="c-title">Zitronen-Pasta mit Pilzen</h3>
+        <p class="meta" id="c-meta">Für 2 · ca. 20 Minuten</p>
+      </div>
+      <div class="main">
+        <div><h4 id="c-ih">Zutaten</h4><ul id="c-ing"><li>250 g Spaghetti</li><li>250 g Champignons</li><li>125 g Tomaten</li><li>150 g Babyspinat</li><li>1 Zwiebel</li><li>2 Knoblauchzehen</li><li>1 Zitrone</li><li>40 g Parmesan</li><li>2 EL Olivenöl</li><li>Salz, Pfeffer, Kräuter</li></ul></div>
+        <div><h4 id="c-sh">Zubereitung</h4><ol id="c-steps"><li>Pasta kochen</li><li>Gemüse anbraten</li><li>Zitrone und Spinat dazugeben</li><li>Mischen, würzen, genießen</li></ol></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+.preis .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.big{white-space:nowrap;font-size:clamp(64px,10vw,140px);font-weight:800;letter-spacing:-.05em;line-height:.9;margin:24px 0 16px}
+.preis .sub{font-size:19px;color:var(--soft)}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:17px}
+.bar i{grid-column:1/-1;display:block;height:28px;background:var(--tan)}
+.bar i s{display:block;height:100%;background:var(--navy);width:var(--w);text-decoration:none}
+.bar.win i s{background:var(--gold)}
+.bar b{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.preis .wrap{grid-template-columns:1fr}}
+</style>
+<section class="preis" id="preis">
+  <div class="wrap">
+    <div class="rise">
+      <h2>Der Preis</h2>
+      <p class="big">29,99 €</p>
+      <p class="sub">pro Box für zwei Personen, inklusive 19 % MwSt. und Versand mit DHL.</p>
+    </div>
+    <div class="bars rise" aria-label="Wohin die 29,99 € gehen">
+      <div class="bar"><span>Zutaten und Verpackung</span><b>7,70 €</b><i><s style="--w:25.7%"></s></i></div>
+      <div class="bar"><span>Versand mit DHL</span><b>7,69 €</b><i><s style="--w:25.6%"></s></i></div>
+      <div class="bar"><span>Mehrwertsteuer</span><b>4,79 €</b><i><s style="--w:16%"></s></i></div>
+      <div class="bar win"><span>Gewinn für Herdgold</span><b>9,81 €</b><i><s style="--w:32.7%"></s></i></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.insta{background:var(--lemon)}
+.insta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(32px,6vw,96px);align-items:center}
+.insta p.t{font-size:clamp(20px,2vw,24px);margin-top:24px;max-width:32ch}
+.insta img{width:100%;max-width:440px;margin-left:auto}
+@media(max-width:760px){.insta .wrap{grid-template-columns:1fr}.insta img{margin:0 auto}}
+</style>
+<section class="insta">
+  <div class="wrap">
+    <div class="rise">
+      <h2>Bald auf Instagram und TikTok</h2>
+      <p class="t">Kurze Kochvideos, Stories und Challenges. So sieht ein Herdgold-Post aus.</p>
+    </div>
+    <img class="rise" src="img/instagram-post.jpg" width="700" height="994" alt="Beispiel-Post: POV: du kochst Restaurant-Pasta in 20 Minuten, mit Stickern 4 Sprachen, fast 0 Plastik und nur 29,99 €">
+  </div>
+</section>
+
+<style>
+.order{background:var(--navy);color:var(--cream);text-align:left}
+.order .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.order p.t{font-size:clamp(19px,1.8vw,22px);margin:24px 0 36px;color:#e8e1cf;max-width:34ch}
+.order img{width:min(100%,360px);margin-left:auto}
+#msg{margin-top:24px;font-size:19px;color:var(--gold);min-height:1.6em}
+@media(max-width:760px){.order .wrap{grid-template-columns:1fr}.order img{margin:0 auto;width:220px}}
+</style>
+<section class="order" id="bestellen">
+  <div class="wrap">
+    <div class="rise">
+      <h2>Lust zu kochen?</h2>
+      <p class="t">Eine Box, ein Rezept, zwei Portionen. Alles drin, du musst nur noch kochen.</p>
+      <button class="btn" type="button" id="order">Jetzt bestellen – 29,99 €</button>
+      <p id="msg" role="status"></p>
+    </div>
+    <img class="rise" src="img/logo.png" alt="Herdgold-Logo: Koch mit Gabel und Löffel, Das Beste für Ihren Herd" loading="lazy">
+  </div>
+</section>
+
+<style>
+footer{background:var(--navy);color:#c9d3d9;padding:0 0 48px;display:flow-root}
+footer .name{font-size:clamp(64px,16vw,220px);font-weight:800;letter-spacing:-.05em;line-height:.85;color:var(--gold)}
+footer p+p{margin-top:24px}footer p{font-size:15px;max-width:70ch}
+</style>
+<footer>
+  <div class="wrap">
+    <p class="name">Herdgold</p>
+    <p>Das Beste für Ihren Herd. Herdgold ist ein Schulprojekt („Frisch und fertig“, 2026) und verkauft nichts. Logo, Skizzen und Kochbox: selbst gemacht. Webseite mit Hilfe von KI (Claude) erstellt.</p>
+  </div>
+</footer>
+
+<script>
+{
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.rise').forEach((el, i) => { el.style.transitionDelay = (el.previousElementSibling && el.previousElementSibling.classList.contains('rise') ? 90 : 0) + 'ms'; io.observe(el); });
+
+  const R = {
+    de: { t: 'Zitronen-Pasta mit Pilzen', m: 'Für 2 · ca. 20 Minuten', ih: 'Zutaten', sh: 'Zubereitung',
+      i: ['250 g Spaghetti', '250 g Champignons', '125 g Tomaten', '150 g Babyspinat', '1 Zwiebel', '2 Knoblauchzehen', '1 Zitrone', '40 g Parmesan', '2 EL Olivenöl', 'Salz, Pfeffer, Kräuter'],
+      s: ['Pasta kochen', 'Gemüse anbraten', 'Zitrone und Spinat dazugeben', 'Mischen, würzen, genießen'] },
+    en: { t: 'Lemon pasta with mushrooms', m: 'Serves 2 · about 20 minutes', ih: 'Ingredients', sh: 'Method',
+      i: ['250 g spaghetti', '250 g mushrooms', '125 g tomatoes', '150 g baby spinach', '1 onion', '2 cloves of garlic', '1 lemon', '40 g parmesan', '2 tbsp olive oil', 'Salt, pepper, herbs'],
+      s: ['Cook the pasta', 'Fry the vegetables', 'Add the lemon and spinach', 'Mix, season, enjoy'] },
+    es: { t: 'Pasta al limón con champiñones', m: 'Para 2 · unos 20 minutos', ih: 'Ingredientes', sh: 'Preparación',
+      i: ['250 g de espaguetis', '250 g de champiñones', '125 g de tomates', '150 g de espinacas baby', '1 cebolla', '2 dientes de ajo', '1 limón', '40 g de parmesano', '2 cucharadas de aceite de oliva', 'Sal, pimienta, hierbas'],
+      s: ['Cocer la pasta', 'Sofreír las verduras', 'Añadir el limón y las espinacas', 'Mezclar, sazonar y disfrutar'] },
+    fr: { t: 'Pâtes au citron et aux champignons', m: 'Pour 2 · environ 20 minutes', ih: 'Ingrédients', sh: 'Préparation',
+      i: ['250 g de spaghettis', '250 g de champignons de Paris', '125 g de tomates', "150 g de pousses d'épinards", '1 oignon', "2 gousses d'ail", '1 citron', '40 g de parmesan', "2 c. à soupe d'huile d'olive", 'Sel, poivre, herbes'],
+      s: ['Cuire les pâtes', 'Faire revenir les légumes', 'Ajouter le citron et les épinards', 'Mélanger, assaisonner, savourer'] }
+  };
+  const $ = id => document.getElementById(id);
+  const list = (el, arr) => { el.textContent = ''; arr.forEach(t => { const li = document.createElement('li'); li.textContent = t; el.appendChild(li); }); };
+  const card = $('card');
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+    const r = R[b.dataset.l];
+    document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    card.classList.add('fade');
+    setTimeout(() => {
+      $('c-title').textContent = r.t; $('c-meta').textContent = r.m; $('c-ih').textContent = r.ih; $('c-sh').textContent = r.sh;
+      list($('c-ing'), r.i); list($('c-steps'), r.s);
+      card.classList.remove('fade');
+    }, 200);
+  }));
+
+  $('order').addEventListener('click', () => {
+    $('msg').textContent = 'Danke! Herdgold ist ein Schulprojekt, deshalb kann man noch nicht bestellen. Schön, dass du Lust hast.';
+  });
+}
+</script>
+</body>
+</html>
